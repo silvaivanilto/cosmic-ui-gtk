@@ -67,7 +67,6 @@ stage destdir sudo='':
     place "$src_root/target/release/$lib" "$libdir/$lib"
     place "$src_root/README.md" "$docdir/README.md"
     place "$src_root/LICENSE" "$docdir/LICENSE"
-    place "$src_root/LICENSE.GPL-3" "$docdir/LICENSE.GPL-3"
     install -d -m 0755 "$datadir/examples"
     for sheet in "$src_root"/examples/*.css; do
         place "$sheet" "$datadir/examples/$(basename "$sheet")"

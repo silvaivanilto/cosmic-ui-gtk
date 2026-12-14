@@ -132,4 +132,4 @@ initial COSMIC theme reader that made this project possible.
 
 ## License
 
-`LGPL-3.0-or-later`. See [LICENSE](LICENSE) and [LICENSE.GPL-3](LICENSE.GPL-3).
+`LGPL-3.0-or-later`. See [LICENSE](LICENSE).
