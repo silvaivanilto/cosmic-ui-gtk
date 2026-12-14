@@ -1,0 +1,60 @@
+/* Calendars: libcosmic `calendar.rs` draws no outer or header border. */
+
+calendar {
+  border: none;
+  border-radius: ${r_s}px;
+}
+
+calendar > header {
+  border: none;
+}
+
+calendar > grid > label,
+calendar > grid > label.day-number:checked,
+calendar > grid > label.day-number:selected {
+  border-radius: ${r_xl}px;
+}
+
+/* libcosmic `calendar.rs`: every day is a `Text` button (`accent_text`), days
+ * of another month are disabled ones, today is a `Standard` button and the
+ * selected day a `Suggested` one. No day is bold. */
+calendar > grid > label.day-number {
+  color: ${active_icon};
+}
+
+calendar > grid > label.day-number.other-month {
+  color: ${text_button_on_disabled};
+}
+
+calendar > grid > label.day-number.today {
+  background-color: ${button_base};
+  color: ${button_on};
+}
+
+calendar > grid > label:selected,
+calendar > grid > label.day-number:selected {
+  background-color: ${accent};
+  color: ${accent_on};
+}
+
+/* libcosmic `calendar.rs` geometry: the grid 12px in from the sides and 8px
+ * above the bottom edge (`padding([8, 0])` around the content), weekday names
+ * in `caption`, and every day a 44×44 button with no space between days.
+ * GtkCalendar's grid is homogeneous and keeps the hidden week-number column,
+ * so it is one column wider than libcosmic's. */
+calendar > grid {
+  padding: 0 12px 8px 12px;
+}
+
+calendar > grid > label.day-name {
+  font-size: 85.714%;
+  min-width: 44px;
+  margin: 0;
+}
+
+calendar > grid > label.day-number {
+  padding: 0;
+  margin: 0;
+  min-width: 44px;
+  min-height: 44px;
+}

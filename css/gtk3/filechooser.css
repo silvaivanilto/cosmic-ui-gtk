@@ -1,0 +1,18 @@
+/* The file chooser path bar. */
+
+filechooser .path-bar button {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+filechooser .path-bar button:hover {
+  background-color: ${hover};
+}
+
+filechooser .path-bar button:checked {
+  background-color: transparent;
+  color: ${active_icon};
+  font-weight: 600;
+}

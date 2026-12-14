@@ -1,0 +1,19 @@
+/* Corner radius of every button (`radius_xl`) and of OSD surfaces
+ * (`radius_s`). Comes before the window and button files, which refine it
+ * for particular buttons. */
+
+button, button.circular, button.pill, button.image-button, button.sidebar-button,
+button.titlebutton:not(.appmenu),
+.default-decoration.titlebar:not(headerbar) button.titlebutton,
+headerbar.default-decoration button.titlebutton,
+infobar .close {
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+button.osd, toolbar.osd, .toolbar.osd, label.osd, .osd,
+.osd .scale-popup button.flat, .scale-popup button:hover,
+colorchooser .popover.osd {
+  border-radius: ${r_s}px;
+  -gtk-outline-radius: ${r_s}px;
+}

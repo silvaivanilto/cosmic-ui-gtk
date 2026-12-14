@@ -1,0 +1,46 @@
+/* A maximized or fullscreen window turns solid again. Only with frosted glass
+ * and COSMIC's "opaque when maximized". */
+
+window.background.maximized, window.csd.maximized,
+window.background.fullscreen, window.csd.fullscreen,
+dialog.background.maximized, dialog.background.fullscreen {
+  background-color: @window_bg_color;${no_backdrop}
+}
+
+window.maximized headerbar, window.maximized .titlebar, window.maximized menubar,
+window.fullscreen headerbar, window.fullscreen .titlebar, window.fullscreen menubar {
+  background-color: @headerbar_bg_color;
+}
+
+window.maximized .navigation-sidebar, window.maximized .sidebar,
+window.fullscreen .navigation-sidebar, window.fullscreen .sidebar,
+window.maximized .content-pane > toolbarview > :not(revealer),
+window.maximized .content-pane > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .content-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .content-pane > toolbarview > :not(revealer),
+window.fullscreen .content-pane > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .content-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .sidebar-pane > toolbarview > :not(revealer),
+window.maximized .sidebar-pane > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .sidebar-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  background-color: @sidebar_bg_color;
+}
+
+window.maximized :not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane,
+window.maximized :not(.isolated) > .sidebar-pane :not(.isolated) > .content-pane,
+window.fullscreen :not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane,
+window.fullscreen :not(.isolated) > .sidebar-pane :not(.isolated) > .content-pane {
+  background-color: @secondary_sidebar_bg_color;
+}
+
+window.maximized .sidebar-pane .sidebar-pane,
+window.fullscreen .sidebar-pane .sidebar-pane,
+window.maximized .sidebar-pane .navigation-sidebar,
+window.fullscreen .sidebar-pane .navigation-sidebar,
+window.maximized .sidebar-pane .sidebar,
+window.fullscreen .sidebar-pane .sidebar {
+  background-color: transparent;
+}

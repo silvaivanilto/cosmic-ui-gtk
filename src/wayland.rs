@@ -2,20 +2,22 @@
 // Copyright (C) 2026 Marcelo
 
 use std::ffi::{c_char, c_int, c_void, CStr};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr::{self, NonNull};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 use crate::log;
 
 #[repr(C)]
-pub struct Message {
+struct Message {
     name: *const c_char,
     signature: *const c_char,
     types: *const *const Interface,
 }
 
 #[repr(C)]
-pub struct Interface {
+struct Interface {
     name: *const c_char,
     version: c_int,
     method_count: c_int,
@@ -62,15 +64,19 @@ const EFFECT_DESTROY: u32 = 0;
 const EFFECT_SET_BLUR_REGION: u32 = 1;
 const CAPABILITY_BLUR: u32 = 1;
 
-static DISPLAY_CLOSED: AtomicBool = AtomicBool::new(false);
-
-pub fn note_display_closed() {
-    DISPLAY_CLOSED.store(true, Ordering::Relaxed);
-    log!("the display is gone, no further wayland requests");
+unsafe fn destroy_proxy(proxy: *mut c_void, opcode: u32) {
+    wl_proxy_marshal_flags(
+        proxy,
+        opcode,
+        ptr::null(),
+        wl_proxy_get_version(proxy),
+        DESTROY_FLAG,
+    );
 }
 
-fn display_closed() -> bool {
-    DISPLAY_CLOSED.load(Ordering::Relaxed)
+pub(crate) fn note_display_closed(closed: &AtomicBool) {
+    closed.store(true, Ordering::Relaxed);
+    log!("the display is gone, no further wayland requests");
 }
 
 struct Shared<T>(T);
@@ -133,13 +139,16 @@ type RegistryGlobal = extern "C" fn(*mut c_void, *mut c_void, u32, *const c_char
 type RegistryGlobalRemove = extern "C" fn(*mut c_void, *mut c_void, u32);
 type ManagerCapabilities = extern "C" fn(*mut c_void, *mut c_void, u32);
 
+const ON_GLOBAL: RegistryGlobal = on_global;
+const ON_GLOBAL_REMOVE: RegistryGlobalRemove = on_global_remove;
+const ON_CAPABILITIES: ManagerCapabilities = on_capabilities;
+
 static REGISTRY_LISTENER: Shared<[*const c_void; 2]> = Shared([
-    on_global as RegistryGlobal as *const c_void,
-    on_global_remove as RegistryGlobalRemove as *const c_void,
+    ON_GLOBAL as *const c_void,
+    ON_GLOBAL_REMOVE as *const c_void,
 ]);
 
-static MANAGER_LISTENER: Shared<[*const c_void; 1]> =
-    Shared([on_capabilities as ManagerCapabilities as *const c_void]);
+static MANAGER_LISTENER: Shared<[*const c_void; 1]> = Shared([ON_CAPABILITIES as *const c_void]);
 
 struct Discovery {
     proxy: *mut c_void,
@@ -153,7 +162,7 @@ extern "C" fn on_global(
     interface: *const c_char,
     version: u32,
 ) {
-    unsafe {
+    let _ = catch_unwind(AssertUnwindSafe(|| unsafe {
         let discovery = data.cast::<Discovery>();
         if discovery.is_null() || interface.is_null() {
             return;
@@ -190,26 +199,27 @@ extern "C" fn on_global(
             "bound {} v{version}",
             CStr::from_ptr(interface).to_string_lossy()
         );
-    }
+    }));
 }
 
 extern "C" fn on_global_remove(_data: *mut c_void, _registry: *mut c_void, _name: u32) {}
 
 extern "C" fn on_capabilities(data: *mut c_void, _manager: *mut c_void, flags: u32) {
-    unsafe {
+    let _ = catch_unwind(AssertUnwindSafe(|| unsafe {
         if let Some(capabilities) = data.cast::<u32>().as_mut() {
             *capabilities = flags;
         }
-    }
+    }));
 }
 
-pub struct BlurManager {
+pub(crate) struct BlurManager {
     proxy: NonNull<c_void>,
     capabilities: Box<u32>,
+    display_closed: Arc<AtomicBool>,
 }
 
 impl BlurManager {
-    pub unsafe fn bind(display: *mut c_void) -> Option<Self> {
+    pub(crate) unsafe fn bind(display: *mut c_void) -> Option<Self> {
         let queue = wl_display_create_queue(display);
         if queue.is_null() {
             return None;
@@ -255,19 +265,24 @@ impl BlurManager {
         Some(Self {
             proxy,
             capabilities,
+            display_closed: Arc::new(AtomicBool::new(false)),
         })
     }
 
-    pub fn capabilities(&self) -> u32 {
+    pub(crate) fn display_closed_flag(&self) -> Arc<AtomicBool> {
+        Arc::clone(&self.display_closed)
+    }
+
+    pub(crate) fn capabilities(&self) -> u32 {
         *self.capabilities
     }
 
-    pub fn supports_blur(&self) -> bool {
+    pub(crate) fn supports_blur(&self) -> bool {
         self.capabilities() & CAPABILITY_BLUR != 0
     }
 
-    pub unsafe fn effect_for(&self, surface: *mut c_void) -> Option<BlurEffect> {
-        if display_closed() {
+    pub(crate) unsafe fn effect_for(&self, surface: *mut c_void) -> Option<BlurEffect> {
+        if self.display_closed.load(Ordering::Relaxed) {
             return None;
         }
         let proxy = wl_proxy_marshal_flags(
@@ -279,34 +294,32 @@ impl BlurManager {
             ptr::null_mut::<c_void>(),
             surface,
         );
-        NonNull::new(proxy).map(|proxy| BlurEffect { proxy })
+        NonNull::new(proxy).map(|proxy| BlurEffect {
+            proxy,
+            display_closed: Arc::clone(&self.display_closed),
+        })
     }
 }
 
 impl Drop for BlurManager {
     fn drop(&mut self) {
-        if display_closed() {
+        if self.display_closed.load(Ordering::Relaxed) {
             return;
         }
         unsafe {
-            wl_proxy_marshal_flags(
-                self.proxy.as_ptr(),
-                MANAGER_DESTROY,
-                ptr::null(),
-                wl_proxy_get_version(self.proxy.as_ptr()),
-                DESTROY_FLAG,
-            );
+            destroy_proxy(self.proxy.as_ptr(), MANAGER_DESTROY);
         }
     }
 }
 
-pub struct BlurEffect {
+pub(crate) struct BlurEffect {
     proxy: NonNull<c_void>,
+    display_closed: Arc<AtomicBool>,
 }
 
 impl BlurEffect {
-    pub unsafe fn set_region(&self, compositor: *mut c_void, extent: i32) {
-        if display_closed() || compositor.is_null() {
+    pub(crate) unsafe fn set_region(&self, compositor: *mut c_void, extent: i32) {
+        if self.display_closed.load(Ordering::Relaxed) || compositor.is_null() {
             return;
         }
         let region = wl_proxy_marshal_flags(
@@ -339,29 +352,17 @@ impl BlurEffect {
             0,
             region,
         );
-        wl_proxy_marshal_flags(
-            region,
-            REGION_DESTROY,
-            ptr::null(),
-            wl_proxy_get_version(region),
-            DESTROY_FLAG,
-        );
+        destroy_proxy(region, REGION_DESTROY);
     }
 }
 
 impl Drop for BlurEffect {
     fn drop(&mut self) {
-        if display_closed() {
+        if self.display_closed.load(Ordering::Relaxed) {
             return;
         }
         unsafe {
-            wl_proxy_marshal_flags(
-                self.proxy.as_ptr(),
-                EFFECT_DESTROY,
-                ptr::null(),
-                wl_proxy_get_version(self.proxy.as_ptr()),
-                DESTROY_FLAG,
-            );
+            destroy_proxy(self.proxy.as_ptr(), EFFECT_DESTROY);
         }
     }
 }

@@ -1,0 +1,17 @@
+/* Calendars: libcosmic `calendar.rs` draws no outer or header border. */
+
+calendar {
+  border: none;
+  border-radius: ${r_s}px;
+}
+
+calendar.header {
+  border: none;
+}
+
+/* libcosmic `calendar.rs` draws the selected day as a `Suggested` button. */
+calendar:selected {
+  background-color: ${accent};
+  color: ${accent_on};
+  border-radius: ${r_xl}px;
+}

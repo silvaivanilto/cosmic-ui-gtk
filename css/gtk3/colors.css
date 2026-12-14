@@ -1,0 +1,17 @@
+/* Theme colours handed to the toolkit: libadwaita variables, selection and
+ * links. */
+
+/* The GTK 3 entry draws its placeholder in this named colour, not from CSS,
+ * ignoring its alpha, and falls back to #808080. */
+@define-color placeholder_text_color ${placeholder};
+
+selection {
+  background-color: ${accent};
+  color: ${accent_state_on};
+}
+
+/* libcosmic links are `accent_text` and have no visited state; GTK 3 gives a
+ * visited link `:visited` instead of `:link`. */
+*:link, *:visited, link {
+  color: ${active_icon};
+}

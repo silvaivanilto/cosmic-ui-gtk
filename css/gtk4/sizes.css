@@ -1,0 +1,211 @@
+/* Size and spacing of every control, from the COSMIC spacing scale (`Spacing`,
+ * read from the theme or from `interface_density`): controls are `space_l`
+ * tall, text buttons take `space_s` at the sides, icon buttons `space_xxs`.
+ * Comes after the colour files of the components it sizes. */
+
+button.text-button, button.image-text-button {
+  min-height: ${button_min_height}px;
+  padding: 0 ${button_side}px;
+}
+
+/* A split button is a text button with its menu arrow beside it: the class
+ * sits on the `splitbutton`, so its two buttons are sized here. libcosmic
+ * has no split button; both halves take the text button's height. */
+splitbutton > button, splitbutton > menubutton > button {
+  min-height: ${button_min_height}px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+splitbutton.text-button > button, splitbutton.image-text-button > button,
+splitbutton.text-button.image-button > button {
+  padding-left: ${button_side}px;
+  padding-right: ${button_side}px;
+}
+
+splitbutton.image-button > button {
+  min-width: 16px;
+  padding-left: ${icon_button_padding}px;
+  padding-right: ${icon_button_padding}px;
+}
+
+splitbutton.text-button.image-button > button > box,
+splitbutton.image-text-button > button > box {
+  border-spacing: ${space_xxxs}px;
+}
+
+/* libcosmic text buttons put `space_xxxs` between the icon and the label and
+ * nothing after it (`button/text.rs`); libadwaita's AdwButtonContent uses 6
+ * and pads the label 2px. */
+buttoncontent > box {
+  border-spacing: ${space_xxxs}px;
+}
+
+buttoncontent > box > label {
+  padding: 0;
+}
+
+button.image-button {
+  min-width: 16px;
+  min-height: 16px;
+  padding: ${icon_button_padding}px;
+}
+
+/* Every tab, wherever it sits (notebook on any side, libadwaita tab bar,
+ * stack switcher, in a header bar or not), has the same size: the
+ * `segmented_button` height of 32 (`TAB_HEIGHT`), at least 76px wide
+ * (`tab_bar.rs`), `space_s` at the sides, no gap between tabs
+ * (`button_spacing(0)`). The content is centred, so a close button never
+ * makes a tab taller. The themes give tabs a 4px margin and stack switcher
+ * buttons 100px of width. */
+notebook > header > tabs > tab, tabbar tab,
+stackswitcher > button, stackswitcher > button.text-button {
+  min-height: ${tab_height}px;
+  min-width: ${tab_min_width}px;
+  padding: 0 ${space_s}px;
+  margin: 0;
+}
+
+/* libadwaita sizes its tab bar and view switcher in their own boxes: 34px
+ * minimum, 3px between the view switcher's buttons and 12px inside them.
+ * They take the same tab size. The tab bar keeps the gap its code puts
+ * between tabs, which CSS doesn't reach. */
+tabbar tabbox {
+  min-height: ${tab_height}px;
+}
+
+viewswitcher {
+  min-height: ${tab_height}px;
+  border-spacing: 0;
+}
+
+viewswitcher button.toggle {
+  min-height: ${tab_height}px;
+  min-width: ${tab_min_width}px;
+}
+
+viewswitcher button.toggle > stack > box.wide {
+  padding: 0 ${space_s}px;
+}
+
+/* libcosmic `segmented_button` (`close_bounds`): the close icon is a bare
+ * 16px icon, 8px from the tab's edge. */
+notebook tab button.image-button, tabbar tab button.image-button {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+}
+
+notebook tab button.image-button:dir(ltr), tabbar tab button.tab-close-button:dir(ltr) {
+  margin-right: ${tab_close_margin}px;
+}
+
+notebook tab button.image-button:dir(rtl), tabbar tab button.tab-close-button:dir(rtl) {
+  margin-left: ${tab_close_margin}px;
+}
+
+spinbutton > button.up, spinbutton > button.down {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0 ${space_xxs}px;
+}
+
+spinbutton.vertical > button.up, spinbutton.vertical > button.down {
+  padding: ${space_xxs}px;
+}
+
+/* An `AdwSpinRow` holds its buttons apart from the field, as libcosmic's
+ * `spin_button` does: `button::icon`s of 32px with no margin (libadwaita
+ * gives them 30px and 10px above and below). */
+row.spin spinbutton > button.up, row.spin spinbutton > button.down {
+  padding: ${space_xxs}px;
+  margin: 0;
+}
+
+entry, spinbutton:not(.vertical) {
+  min-height: ${field_content}px;
+}
+
+entry {
+  padding-left: ${field_side}px;
+  padding-right: ${field_side}px;
+}
+
+/* libcosmic `dropdown` (`widget/dropdown/widget.rs`, `DEFAULT_GAP`): 4px
+ * between the text and the arrow. */
+dropdown > button > box, combobox > button > box, combobox > box > button.combo > box {
+  border-spacing: 4px;
+}
+
+dropdown > button.toggle, combobox > box > button.combo {
+  min-height: ${field_content}px;
+  padding: 0 ${field_side}px;
+  border: 2px solid transparent;
+}
+
+checkbutton > check:dir(ltr) {
+  margin: 0 ${space_xxs}px 0 0;
+}
+
+checkbutton > check:dir(rtl) {
+  margin: 0 0 0 ${space_xxs}px;
+}
+
+checkbutton > radio:dir(ltr) {
+  margin: 0 ${space_xs}px 0 0;
+}
+
+checkbutton > radio:dir(rtl) {
+  margin: 0 0 0 ${space_xs}px;
+}
+
+checkbutton > check:only-child, checkbutton > radio:only-child {
+  margin: 0;
+}
+
+checkbutton.text-button {
+  padding: 3px 0;
+}
+
+tooltip {
+  padding: ${space_xxs}px;
+}
+
+button.image-text-button > box {
+  border-spacing: ${space_xxxs}px;
+}
+
+checkbutton {
+  border-spacing: 0;
+  padding: 0;
+}
+
+spinbutton:not(.vertical) > text {
+  padding: 0 ${field_side}px;
+}
+
+popover.background:not(.menu) > contents {
+  padding: ${space_xxs}px;
+}
+
+/* libcosmic `header_bar.rs`: `space_xxxs` between the start items and
+ * `space_xxs` between the end items, the window controls packed into the
+ * same end row. GtkHeaderBar spaces its boxes by CSS alone. AdwHeaderBar
+ * also gives them 6px in code, which CSS adds to: its end row takes the
+ * rest of `space_xxs`, and its start row stays at the 6px it cannot go
+ * below. */
+headerbar > windowhandle > box > box.start {
+  border-spacing: ${space_xxxs}px;
+}
+
+headerbar > windowhandle > box > box.end {
+  border-spacing: ${space_xxs}px;
+}
+
+headerbar > windowhandle > box > widget > box.start {
+  border-spacing: 0;
+}
+
+headerbar > windowhandle > box > widget > box.end {
+  border-spacing: ${adw_header_end_spacing}px;
+}

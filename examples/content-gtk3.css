@@ -3,7 +3,7 @@
    application that paints its own content stays solid. This clears those
    surfaces, which is also what makes the header bar glassy in applications
    whose content extends underneath it, such as gnome-font-viewer.
-   Load it with COSMIC_GTK_APPEARANCE_CSS_EXTRA. */
+   Load it with COSMIC_UI_GTK_CSS_EXTRA. */
 
 .view, scrolledwindow, viewport, treeview.view, textview, textview text,
 iconview, list, notebook > stack {

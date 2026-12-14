@@ -1,0 +1,13 @@
+/* Tooltips, libcosmic `widget::tooltip`. */
+
+tooltip, tooltip decoration {
+  background-color: ${neutral_2};
+  color: ${bg_on};
+  border-radius: ${r_l}px;
+  border: none;
+  box-shadow: none;
+}
+
+tooltip label {
+  color: ${bg_on};
+}

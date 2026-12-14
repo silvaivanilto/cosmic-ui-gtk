@@ -1,0 +1,91 @@
+/* LibreOffice (VCL plugin `gtk3`). VCL paints its own nodes: toolbar buttons
+ * (`toolbutton > box > button`), combos as `box#combobox`, the combo popup
+ * `window#gtk-combobox-popup-window`. LibreOffice loads its own provider with
+ * `small-button` and `novertpad`; ours, at priority 801, outranks it, so those
+ * rules are restated here. Comes right after sizes.css, so its compact rules
+ * shrink our sizes back. */
+
+toolbutton > box > button:not(.toggle):not(:only-child) {
+  border-top-right-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+toolbutton > box > button.toggle:not(:only-child) {
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+}
+
+window#gtk-combobox-popup-window,
+window#gtk-combobox-popup-window scrolledwindow {
+  background-color: ${bg_component_base};
+  color: ${bg_on};
+  border-radius: ${r_m}px;
+  border: none;
+}
+
+window#gtk-combobox-popup-window treeview.view {
+  background-color: ${bg_component_base};
+  color: ${bg_on};
+}
+
+window#gtk-combobox-popup-window treeview.view:hover {
+  background-color: ${primary_component_hover};
+}
+
+window#gtk-combobox-popup-window treeview.view:selected,
+window#gtk-combobox-popup-window treeview.view:selected:focus {
+  background-color: ${primary_component_hover};
+  color: ${active_icon};
+  font-weight: 600;
+}
+
+button.small-button, toolbar.small-button button, box.small-button button,
+combobox.small-button *.combo, box#combobox.small-button *.combo,
+entry.small-button, spinbutton.small-button, spinbutton.small-button entry,
+spinbutton.small-button button {
+  padding: 0;
+  margin: 0;
+  border-width: 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+combobox.novertpad *.combo, box#combobox.novertpad *.combo {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+toolbutton.overflow-button > button {
+  min-width: 0;
+}
+
+toolbutton image, toolbutton arrow, box#combobox image#arrow {
+  color: ${bg_on};
+  -gtk-icon-effect: none;
+  -gtk-icon-shadow: none;
+}
+
+toolbutton:disabled image, toolbutton:disabled arrow, toolbutton:disabled label,
+box#combobox button.combo:disabled image {
+  color: ${bg_on_disabled};
+  -gtk-icon-effect: dim;
+}
+
+toolbar combobox, toolbar box#combobox, toolbar spinbutton, toolbar > entry {
+  margin: 0 2px;
+}
+
+toolbar box#combobox > entry,
+toolbar box#combobox > entry:not(:only-child) + button.combo {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+grid > *:last-child > button.flat.small-button,
+grid > *:last-child > button.flat.small-button image {
+  color: ${active_icon};
+}
+
+grid > *:last-child > button.flat.small-button:hover {
+  background-color: ${hover};
+}

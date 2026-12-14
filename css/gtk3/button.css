@@ -1,0 +1,329 @@
+/* Buttons, libcosmic `button.rs`. Each family (standard, flat, link, OSD,
+ * suggested, destructive) takes `base`, `hover`, `pressed` and `selected` of
+ * its COSMIC component; disabled is the base at 0.5. Also split buttons, toggle
+ * groups, linked groups, the focus ring and button sizes. */
+
+button {
+  background-color: ${button_base};
+  background-image: none;
+  color: ${button_on};
+  box-shadow: none;
+  border: ${hc_button_border};
+}
+
+/* libcosmic button text is 14px at normal weight (`button/text.rs`,
+ * `Weight::Normal`); the themes make every button label bold. A checked tab
+ * or path bar button keeps its semibold, from more specific rules. */
+button,
+button.font > box > box > label {
+  font-weight: normal;
+}
+
+button:hover {
+  background-color: ${button_hover};
+}
+
+button:checked {
+  background-color: ${button_selected};
+}
+
+button:checked:hover {
+  background-color: ${button_hover};
+}
+
+button:active {
+  background-color: ${button_pressed};
+}
+
+button:disabled {
+  background-color: ${button_disabled};
+  color: ${button_on_disabled};
+}
+
+button.flat,
+.linked.flat button,
+popover button.flat,
+toolbar button:not(.suggested-action):not(.destructive-action),
+.toolbar button:not(.suggested-action):not(.destructive-action),
+.inline-toolbar button:not(.suggested-action):not(.destructive-action),
+.inline-toolbar toolbutton > button:not(.suggested-action):not(.destructive-action),
+toolbutton > button,
+toolbutton > button.flat,
+toolbutton > box > button,
+toolbutton > box > button.toggle,
+calendar.button,
+scrollbar button {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border-color: transparent;
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+button.flat:hover,
+.linked.flat button:hover,
+popover button.flat:hover,
+toolbar button:not(.suggested-action):not(.destructive-action):hover,
+.toolbar button:not(.suggested-action):not(.destructive-action):hover,
+.inline-toolbar button:not(.suggested-action):not(.destructive-action):hover,
+.inline-toolbar toolbutton > button:not(.suggested-action):not(.destructive-action):hover,
+toolbutton > button:hover,
+toolbutton > button.flat:hover,
+toolbutton > box > button:hover,
+toolbutton > box > button.toggle:hover,
+calendar.button:hover,
+scrollbar button:hover {
+  background-color: ${hover};
+}
+
+button.flat:checked,
+.linked.flat button:checked,
+popover button.flat:checked,
+toolbar button:not(.suggested-action):not(.destructive-action):checked,
+.toolbar button:not(.suggested-action):not(.destructive-action):checked,
+.inline-toolbar button:not(.suggested-action):not(.destructive-action):checked,
+.inline-toolbar toolbutton > button:not(.suggested-action):not(.destructive-action):checked,
+toolbutton > button:checked,
+toolbutton > button.flat:checked,
+toolbutton > box > button:checked,
+toolbutton > box > button.toggle:checked,
+calendar.button:checked,
+scrollbar button:checked {
+  background-color: ${icon_selected};
+  color: ${active_icon};
+}
+
+button.flat:checked:hover,
+.linked.flat button:checked:hover,
+popover button.flat:checked:hover,
+toolbar button:not(.suggested-action):not(.destructive-action):checked:hover,
+.toolbar button:not(.suggested-action):not(.destructive-action):checked:hover,
+.inline-toolbar button:not(.suggested-action):not(.destructive-action):checked:hover,
+.inline-toolbar toolbutton > button:not(.suggested-action):not(.destructive-action):checked:hover,
+toolbutton > button:checked:hover,
+toolbutton > button.flat:checked:hover,
+toolbutton > box > button:checked:hover,
+toolbutton > box > button.toggle:checked:hover,
+calendar.button:checked:hover,
+scrollbar button:checked:hover {
+  background-color: ${hover};
+}
+
+button.flat:active,
+.linked.flat button:active,
+popover button.flat:active,
+toolbar button:not(.suggested-action):not(.destructive-action):active,
+.toolbar button:not(.suggested-action):not(.destructive-action):active,
+.inline-toolbar button:not(.suggested-action):not(.destructive-action):active,
+.inline-toolbar toolbutton > button:not(.suggested-action):not(.destructive-action):active,
+toolbutton > button:active,
+toolbutton > button.flat:active,
+toolbutton > box > button:active,
+toolbutton > box > button.toggle:active,
+calendar.button:active,
+scrollbar button:active {
+  background-color: ${pressed};
+}
+
+button.flat:disabled,
+.linked.flat button:disabled,
+popover button.flat:disabled,
+toolbar button:not(.suggested-action):not(.destructive-action):disabled,
+.toolbar button:not(.suggested-action):not(.destructive-action):disabled,
+.inline-toolbar button:not(.suggested-action):not(.destructive-action):disabled,
+.inline-toolbar toolbutton > button:not(.suggested-action):not(.destructive-action):disabled,
+toolbutton > button:disabled,
+toolbutton > button.flat:disabled,
+toolbutton > box > button:disabled,
+toolbutton > box > button.toggle:disabled,
+calendar.button:disabled,
+scrollbar button:disabled {
+  background-color: transparent;
+  color: ${bg_on_disabled};
+}
+
+button.link {
+  background-color: transparent;
+  color: ${active_icon};
+  border-color: transparent;
+  border-radius: 0px;
+  -gtk-outline-radius: 0px;
+}
+
+button.link:hover {
+  background-color: transparent;
+}
+
+button.link:checked {
+  background-color: transparent;
+}
+
+button.link:checked:hover {
+  background-color: transparent;
+}
+
+button.link:active {
+  background-color: transparent;
+}
+
+button.link:disabled {
+  background-color: transparent;
+  color: ${active_icon_disabled};
+}
+
+button.osd {
+  background-color: ${osd_bg};
+  color: ${bg_on};
+  border: none;
+}
+
+button.osd:hover {
+  background-color: ${osd_hover};
+}
+
+button.osd:checked {
+  background-color: ${osd_hover};
+}
+
+button.osd:checked:hover {
+  background-color: ${osd_hover};
+}
+
+button.osd:active {
+  background-color: ${osd_pressed};
+}
+
+button.osd:disabled {
+  background-color: ${neutral_2_disabled};
+  color: ${bg_on_disabled};
+}
+
+button.suggested-action {
+  background-color: ${accent};
+  color: ${accent_on};
+  border-color: transparent;
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+button.suggested-action:hover {
+  background-color: ${accent_hover};
+}
+
+button.suggested-action:checked {
+  background-color: ${accent_hover};
+}
+
+button.suggested-action:checked:hover {
+  background-color: ${accent_hover};
+}
+
+button.suggested-action:active {
+  background-color: ${accent_pressed};
+}
+
+button.suggested-action:disabled {
+  background-color: ${accent_disabled};
+  color: ${accent_on_disabled};
+}
+
+button.destructive-action {
+  background-color: ${destructive};
+  color: ${destructive_on};
+  border-color: transparent;
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+button.destructive-action:hover {
+  background-color: ${destructive_hover};
+}
+
+button.destructive-action:checked {
+  background-color: ${destructive_hover};
+}
+
+button.destructive-action:checked:hover {
+  background-color: ${destructive_hover};
+}
+
+button.destructive-action:active {
+  background-color: ${destructive_pressed};
+}
+
+button.destructive-action:disabled {
+  background-color: ${destructive_disabled};
+  color: ${destructive_on_disabled};
+}
+
+.linked:not(.vertical) > combobox:only-child > box > button.combo,
+.linked.vertical > combobox:only-child > box > button.combo,
+.linked.vertical > entry:only-child,
+.linked.vertical > spinbutton:only-child:not(.vertical) {
+  border-radius: ${r_s}px;
+  -gtk-outline-radius: ${r_s}px;
+}
+
+.linked.vertical > button:only-child,
+filechooser .path-bar.linked > button:only-child {
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+.linked > button:not(:first-child):not(:last-child),
+.linked > entry:not(:first-child):not(:last-child),
+.linked > spinbutton:not(:first-child):not(:last-child),
+.linked > combobox:not(:first-child):not(:last-child) > box > button.combo {
+  border-radius: 0px;
+  -gtk-outline-radius: 0px;
+}
+
+.linked:not(.vertical) > button:first-child:not(:last-child),
+.linked:not(.vertical) > entry:first-child:not(:last-child),
+.linked:not(.vertical) > spinbutton:first-child:not(:last-child),
+.linked:not(.vertical) > combobox:first-child:not(:last-child) > box > button.combo {
+  border-top-right-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+.linked:not(.vertical) > button:last-child:not(:first-child),
+.linked:not(.vertical) > entry:last-child:not(:first-child),
+.linked:not(.vertical) > spinbutton:last-child:not(:first-child),
+.linked:not(.vertical) > combobox:last-child:not(:first-child) > box > button.combo {
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+}
+
+.linked.vertical > button:first-child:not(:last-child),
+.linked.vertical > entry:first-child:not(:last-child),
+.linked.vertical > spinbutton:first-child:not(:last-child),
+.linked.vertical > combobox:first-child:not(:last-child) > box > button.combo {
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+.linked.vertical > button:last-child:not(:first-child),
+.linked.vertical > entry:last-child:not(:first-child),
+.linked.vertical > spinbutton:last-child:not(:first-child),
+.linked.vertical > combobox:last-child:not(:first-child) > box > button.combo {
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+}
+
+.linked:not(.vertical) > entry:not(:first-child),
+.linked:not(.vertical) > combobox:not(:first-child) > box > button.combo {
+  border-left-width: 0px;
+}
+
+.linked.vertical > entry:not(:first-child),
+.linked.vertical > combobox:not(:first-child) > box > button.combo {
+  border-top-width: 0px;
+}
+
+button:focus, switch:focus, checkbutton:focus, radiobutton:focus {
+  outline-style: solid;
+  outline-width: 1px;
+  outline-color: ${accent};
+  outline-offset: 2px;
+}

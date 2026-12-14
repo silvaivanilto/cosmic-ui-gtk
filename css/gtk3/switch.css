@@ -1,0 +1,52 @@
+/* Switches, libcosmic `toggler`. */
+
+/* 48x24 outside, as libcosmic: the 2px padding around the 20px knob is
+ * added to the minimum size. */
+switch {
+  min-width: 44px;
+  min-height: 20px;
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+  background-image: none;
+  background-color: ${switch_off};
+  color: transparent;
+  padding: 2px;
+  border: none;
+  box-shadow: none;
+}
+
+switch:checked {
+  background-color: ${accent};
+}
+
+switch:hover {
+  background-color: ${switch_off_hover};
+}
+
+switch:checked:hover {
+  background-color: ${switch_on_hover};
+}
+
+switch:disabled {
+  background-color: ${switch_off_disabled};
+}
+
+switch:checked:disabled {
+  background-color: ${accent_disabled};
+}
+
+switch slider {
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  border: none;
+  border-radius: ${switch_knob_r}px;
+  -gtk-outline-radius: ${switch_knob_r}px;
+  background-image: none;
+  background-color: ${neutral_2};
+  box-shadow: none;
+}
+
+switch:disabled slider {
+  background-color: ${neutral_2_disabled};
+}

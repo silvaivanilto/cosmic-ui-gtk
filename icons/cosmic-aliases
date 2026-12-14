@@ -1,0 +1,21 @@
+# Symbolic icons GTK applications ask for that the COSMIC icon theme lacks,
+# with the COSMIC icon libcosmic draws for the same thing. `just icons-enable`
+# links each one into the user's copy of the Cosmic theme, so GTK finds it
+# there before falling through to Pop or Adwaita. A name COSMIC already has is
+# never shadowed.
+#
+# A name led by "!" is a retired alias: `icons-disable` still takes its old
+# link away, and `icons-enable` makes none. sidebar-show-symbolic pointed at
+# navbar-closed-symbolic, whose drawing is a mask GTK's symbolic recolouring
+# ignores: it came out as a filled block.
+!sidebar-show-symbolic            navbar-closed-symbolic              # retired: masked SVG
+#
+# requested name                  COSMIC icon                         origin
+value-increase-symbolic           list-add-symbolic                   # libcosmic spin_button.rs
+value-decrease-symbolic           list-remove-symbolic                # libcosmic spin_button.rs
+view-reveal-symbolic              document-properties-symbolic        # libcosmic secure_input, while hidden
+view-conceal-symbolic             image-red-eye-symbolic              # libcosmic secure_input, while shown
+document-edit-symbolic            edit-symbolic                       # libcosmic editable_input
+view-pin-symbolic                 pin-symbolic                        # same drawing
+format-text-direction-symbolic    format-text-direction-ltr-symbolic  # same drawing
+org.gnome.Software-symbolic       system-software-install-symbolic    # COSMIC's own icon for installing software; no theme has the GNOME one

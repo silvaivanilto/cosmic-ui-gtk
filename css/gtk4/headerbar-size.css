@@ -1,0 +1,24 @@
+/* Header bar height and padding from COSMIC's header size. Only with a COSMIC
+ * theme. */
+
+headerbar, .titlebar {
+  min-height: ${header_height}px;
+}
+
+headerbar > windowhandle > box {
+  padding: ${header_padding};
+}
+
+window.maximized headerbar, window.maximized .titlebar,
+window.fullscreen headerbar, window.fullscreen .titlebar {
+  min-height: ${header_maximized_height}px;
+}
+
+window.maximized headerbar > windowhandle > box,
+window.fullscreen headerbar > windowhandle > box {
+  padding: ${header_maximized_padding};
+}
+
+windowcontrols {
+  border-spacing: ${space_xxs}px;
+}

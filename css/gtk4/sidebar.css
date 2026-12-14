@@ -1,0 +1,195 @@
+/* Sidebar rows, libcosmic navigation bar. */
+
+/* libcosmic `nav_bar` (`widget/nav_bar.rs`): `space_xxs` around the list and
+ * between its items, items 32px tall with `space_s` at the sides and
+ * `space_xxs` between icon and label. libadwaita's `AdwSidebar` pads an inner
+ * box instead of the row, and the file chooser's places sidebar its revealer
+ * and icon. */
+.navigation-sidebar {
+  padding: ${space_xxs}px ${space_xxs}px 0 ${space_xxs}px;
+}
+
+.navigation-sidebar > row {
+  margin: 0 0 ${space_xxs}px 0;
+  padding: 0 ${space_s}px;
+}
+
+sidebar .navigation-sidebar > row, placessidebar .navigation-sidebar > row {
+  padding: 0;
+}
+
+sidebar .navigation-sidebar > row > box {
+  padding: 0 ${space_s}px;
+  min-height: 32px;
+  border-spacing: ${space_xxs}px;
+}
+
+placessidebar .navigation-sidebar > row > revealer {
+  padding: 0 ${space_s}px;
+}
+
+placessidebar .navigation-sidebar > row image.sidebar-icon:dir(ltr) {
+  padding-right: ${space_xxs}px;
+}
+
+placessidebar .navigation-sidebar > row image.sidebar-icon:dir(rtl) {
+  padding-left: ${space_xxs}px;
+}
+
+.navigation-sidebar > row, .navigation-sidebar > child,
+.navigation-sidebar > flowboxchild, .sidebar > row, .sidebar-pane list:not(.boxed-list):not(.content) > row,
+stacksidebar row, placessidebar row, window.assistant .sidebar > label {
+  border-radius: ${r_m}px;
+  min-height: 32px;
+}
+
+.navigation-sidebar > row:hover, .sidebar > row:hover, .sidebar-pane list:not(.boxed-list):not(.content) > row:hover,
+stacksidebar row:hover, placessidebar row:hover {
+  background-color: ${nav_hover};
+  color: ${active_icon};
+}
+
+.navigation-sidebar > row:selected, .sidebar > row:selected, .sidebar-pane list:not(.boxed-list):not(.content) > row:selected,
+stacksidebar row:selected, placessidebar row:selected {
+  background-color: ${nav_active};
+  color: ${active_icon};
+  font-weight: 600;
+}
+
+.navigation-sidebar > row:selected:hover, .sidebar > row:selected:hover,
+.sidebar-pane list:not(.boxed-list):not(.content) > row:selected:hover,
+stacksidebar row:selected:hover, placessidebar row:selected:hover {
+  background-color: ${nav_hover};
+  color: ${active_icon};
+}
+
+.navigation-sidebar > row:active, .sidebar > row:active, .sidebar-pane list:not(.boxed-list):not(.content) > row:active,
+stacksidebar row:active, placessidebar row:active,
+.navigation-sidebar > row:selected:active, .sidebar > row:selected:active,
+.sidebar-pane list:not(.boxed-list):not(.content) > row:selected:active,
+stacksidebar row:selected:active, placessidebar row:selected:active {
+  background-color: ${nav_pressed};
+  color: ${active_icon};
+}
+
+/* libcosmic's nav bar (`nav_bar_style`, §8.1, §8.2, §9): a `primary` panel
+ * with `radius_s`, inset `border_padding` from the window's edge (7px inside
+ * a floating window's 1px border, 8px maximized), below a header bar that
+ * spans the window in the window's own colour. libadwaita paints the whole
+ * sidebar pane, its header bar included, edge to edge. Here the pane takes
+ * the window's colour and what its toolbar view holds under the header bar
+ * becomes the panel. A sidebar nested in a pane keeps its secondary colour,
+ * flush; a collapsed overlay sidebar is an `.overlay-pane` and is left alone.
+ * The nested resets carry `:not(.content-pane):not(.overlay-pane)`, always
+ * true there, so they outrank the maximized and right-to-left insets. */
+.sidebar-pane {
+  background-color: transparent;
+}
+
+:not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane {
+  background-color: ${secondary_panel};
+}
+
+.sidebar-pane .sidebar-pane {
+  background-color: transparent;
+}
+
+.sidebar-pane > toolbarview > :not(revealer),
+.sidebar-pane > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  background-color: ${sidebar_panel};
+  border-radius: ${r_s}px;
+  margin: 0px 0px ${panel_inset}px ${panel_inset}px;
+}
+
+.sidebar-pane:dir(rtl) > toolbarview > :not(revealer),
+.sidebar-pane:dir(rtl) > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane:dir(rtl) > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane.end:dir(ltr) > toolbarview > :not(revealer),
+.sidebar-pane.end:dir(ltr) > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane.end:dir(ltr) > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  margin: 0px ${panel_inset}px ${panel_inset}px 0px;
+}
+
+window.maximized .sidebar-pane > toolbarview > :not(revealer),
+window.maximized .sidebar-pane > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .sidebar-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  margin: 0px 0px ${panel_inset_maximized}px ${panel_inset_maximized}px;
+}
+
+window.maximized .sidebar-pane:dir(rtl) > toolbarview > :not(revealer),
+window.maximized .sidebar-pane:dir(rtl) > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .sidebar-pane:dir(rtl) > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane:dir(rtl) > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane:dir(rtl) > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane:dir(rtl) > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .sidebar-pane.end:dir(ltr) > toolbarview > :not(revealer),
+window.maximized .sidebar-pane.end:dir(ltr) > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .sidebar-pane.end:dir(ltr) > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane.end:dir(ltr) > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane.end:dir(ltr) > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .sidebar-pane.end:dir(ltr) > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  margin: 0px ${panel_inset_maximized}px ${panel_inset_maximized}px 0px;
+}
+
+:not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane > toolbarview > :not(revealer),
+:not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane > navigation-view-page > toolbarview > :not(revealer),
+:not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane .sidebar-pane:not(.content-pane):not(.overlay-pane) > toolbarview > :not(revealer),
+.sidebar-pane .sidebar-pane:not(.content-pane):not(.overlay-pane) > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane .sidebar-pane:not(.content-pane):not(.overlay-pane) > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  background-color: transparent;
+  border-radius: 0px;
+  margin: 0px;
+}
+
+/* Next to the nav bar panel, libcosmic's content is a second floating box:
+ * 8px after the panel, `border_padding` from the window's other edges, with
+ * `radius_s` (`core.rs`: nav bar + 8 + content; §8.1, §8.2). The content
+ * pane's header bar stays on the window's colour, like the sidebar's. A
+ * content pane nested in another pane stays flush. */
+.content-pane > toolbarview > :not(revealer),
+.content-pane > navigation-view-page > toolbarview > :not(revealer),
+.content-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  background-color: ${sidebar_panel};
+  border-radius: ${r_s}px;
+  margin: 0px ${panel_inset}px ${panel_inset}px 8px;
+}
+
+.content-pane:dir(rtl) > toolbarview > :not(revealer),
+.content-pane:dir(rtl) > navigation-view-page > toolbarview > :not(revealer),
+.content-pane:dir(rtl) > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  margin: 0px 8px ${panel_inset}px ${panel_inset}px;
+}
+
+window.maximized .content-pane > toolbarview > :not(revealer),
+window.maximized .content-pane > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .content-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .content-pane > toolbarview > :not(revealer),
+window.fullscreen .content-pane > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .content-pane > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  margin: 0px ${panel_inset_maximized}px ${panel_inset_maximized}px 8px;
+}
+
+window.maximized .content-pane:dir(rtl) > toolbarview > :not(revealer),
+window.maximized .content-pane:dir(rtl) > navigation-view-page > toolbarview > :not(revealer),
+window.maximized .content-pane:dir(rtl) > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .content-pane:dir(rtl) > toolbarview > :not(revealer),
+window.fullscreen .content-pane:dir(rtl) > navigation-view-page > toolbarview > :not(revealer),
+window.fullscreen .content-pane:dir(rtl) > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  margin: 0px 8px ${panel_inset_maximized}px ${panel_inset_maximized}px;
+}
+
+.content-pane .content-pane:not(.sidebar-pane):not(.overlay-pane) > toolbarview > :not(revealer),
+.content-pane .content-pane:not(.sidebar-pane):not(.overlay-pane) > navigation-view-page > toolbarview > :not(revealer),
+.content-pane .content-pane:not(.sidebar-pane):not(.overlay-pane) > navigation-view > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane .content-pane:not(.sidebar-pane):not(.overlay-pane) > toolbarview > :not(revealer),
+.sidebar-pane .content-pane:not(.sidebar-pane):not(.overlay-pane) > navigation-view-page > toolbarview > :not(revealer),
+.sidebar-pane .content-pane:not(.sidebar-pane):not(.overlay-pane) > navigation-view > navigation-view-page > toolbarview > :not(revealer) {
+  background-color: transparent;
+  border-radius: 0px;
+  margin: 0px;
+}

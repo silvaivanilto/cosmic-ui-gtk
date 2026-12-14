@@ -105,8 +105,6 @@ def gtk4(with_adwaita):
         split.append(view)
         window.set_child(split)
 
-    held = {"open": True}
-    window.connect("close-request", lambda *_: (held.update(open=False), False)[1])
     window.present()
     from gi.repository import GLib
 

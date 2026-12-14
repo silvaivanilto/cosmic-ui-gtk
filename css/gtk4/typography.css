@@ -1,0 +1,62 @@
+/* libcosmic text styles (`widget/text.rs`): size, weight and line height of
+ * each typography step. Sizes are relative to the 14px `body` the interface
+ * font gives (COSMIC's 10.5pt), so the large-text setting still scales them:
+ * title1 35/52 semibold, title2 29/43 semibold, title3 24/36 bold,
+ * title4 20/30 bold, heading 14/21 bold, body 14/21, caption_heading 12/17
+ * semibold, caption 12/17, monotext 14/20. Line heights are given in `em`,
+ * the absolute height over the size: a plain number would multiply the font's
+ * own line height in Pango, not its size. */
+
+.title-1 {
+  font-size: 250%;
+  font-weight: 600;
+  line-height: 1.4857em;
+}
+
+.title-2 {
+  font-size: 207.143%;
+  font-weight: 600;
+  line-height: 1.4828em;
+}
+
+.title-3 {
+  font-size: 171.429%;
+  font-weight: 700;
+  line-height: 1.5em;
+}
+
+.title-4 {
+  font-size: 142.857%;
+  font-weight: 700;
+  line-height: 1.5em;
+}
+
+.heading {
+  font-size: 100%;
+  font-weight: 700;
+  line-height: 1.5em;
+}
+
+.body {
+  font-size: 100%;
+  font-weight: 400;
+  line-height: 1.5em;
+}
+
+.caption-heading {
+  font-size: 85.714%;
+  font-weight: 600;
+  line-height: 1.4167em;
+}
+
+/* A settings item's description is `caption` (`widget/settings/item.rs`):
+ * libadwaita and libhandy rows carry it as `.subtitle`. */
+.caption, row label.subtitle {
+  font-size: 85.714%;
+  font-weight: 400;
+  line-height: 1.4167em;
+}
+
+.monospace {
+  line-height: 1.4286em;
+}

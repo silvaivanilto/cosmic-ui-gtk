@@ -1,0 +1,69 @@
+/* Window and dialog frames, sheets, notifications and toasts. Corners follow
+ * COSMIC's window radius. */
+
+window.csd:not(.popup):not(.maximized):not(.fullscreen) decoration,
+window.rounded decoration, window.rounded actionbar decoration,
+window.csd.unified:not(.solid-csd):not(.fullscreen):not(.maximized) {
+  border: 1px solid ${bg_divider};
+}
+
+window.csd:not(.popup):not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) decoration,
+window.rounded decoration, window.rounded actionbar decoration,
+window.csd.unified:not(.solid-csd):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right):not(.maximized) {
+  border-radius: ${win_r}px;
+}
+
+window.rounded, window.rounded actionbar {
+  border-radius: 0px 0px ${win_r}px ${win_r}px;
+}
+
+window.csd:not(.popup).tiled decoration,
+window.csd:not(.popup).tiled-top decoration,
+window.csd:not(.popup).tiled-bottom decoration,
+window.csd:not(.popup).tiled-left decoration,
+window.csd:not(.popup).tiled-right decoration,
+window.csd:not(.popup).maximized decoration,
+window.csd:not(.popup).fullscreen decoration {
+  border-radius: 0px;
+}
+
+window.csd:not(.popup).maximized decoration,
+window.csd:not(.popup).fullscreen decoration {
+  border: none;
+}
+
+/* A dialog window is a toplevel: its outer shadow is the compositor's (§20),
+ * which draws one even where GTK sees the window as tiled, so the client draws
+ * none and keeps its surface to the window's size. */
+dialog.csd:not(.popup):not(.maximized) decoration,
+messagedialog.csd:not(.popup):not(.maximized) decoration {
+  border: 1px solid ${primary_divider};
+  box-shadow: none;
+}
+
+dialog.csd:not(.popup):not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) decoration,
+messagedialog.csd:not(.popup):not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) decoration {
+  border-radius: ${r_m}px;
+}
+
+dialog.csd:not(.popup).tiled decoration, dialog.csd:not(.popup).tiled-top decoration,
+dialog.csd:not(.popup).tiled-bottom decoration, dialog.csd:not(.popup).tiled-left decoration,
+dialog.csd:not(.popup).tiled-right decoration,
+messagedialog.csd:not(.popup).tiled decoration, messagedialog.csd:not(.popup).tiled-top decoration,
+messagedialog.csd:not(.popup).tiled-bottom decoration, messagedialog.csd:not(.popup).tiled-left decoration,
+messagedialog.csd:not(.popup).tiled-right decoration {
+  border-radius: 0px;
+}
+
+dialog .dialog-action-area > button,
+messagedialog .dialog-action-area > button,
+messagedialog.csd .dialog-action-area button {
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+/* In-app notifications hang from the top edge: square above, the same
+ * corners below as in GTK 4. adw-gtk3 gives them 15px. */
+.app-notification, .app-notification.frame {
+  border-radius: 0px 0px ${r_m}px ${r_m}px;
+}

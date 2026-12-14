@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Marcelo
 
+mod blur;
 pub mod cosmic;
 mod ffi;
 mod gtk;
@@ -16,16 +17,16 @@ use std::ptr;
 use std::sync::OnceLock;
 use std::thread::ThreadId;
 
+use blur::BlurState;
 use cosmic::{Appearance, Decorations, Glass};
 use ffi::{GBoolean, Library};
-use gtk::{Gtk, ObjectRefs};
-use toolkit::{Toolkit, Wayland};
-use wayland::{BlurEffect, BlurManager};
+use gtk::{Gtk, ObjectRefs, KEEP_EMISSION_HOOK, SOURCE_REMOVE};
+use toolkit::Toolkit;
 
 macro_rules! log {
     ($($arg:tt)*) => {
         if $crate::logging_enabled() {
-            eprintln!("[cosmic-gtk-appearance] {}", format_args!($($arg)*));
+            eprintln!("[cosmic-ui-gtk] {}", format_args!($($arg)*));
         }
     };
 }
@@ -34,20 +35,25 @@ pub(crate) use log;
 
 pub(crate) fn logging_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| std::env::var_os("COSMIC_GTK_APPEARANCE_DEBUG").is_some())
+    *ENABLED.get_or_init(|| std::env::var_os(ENV_DEBUG).is_some())
 }
 
 const MIN_OPACITY: f64 = 0.05;
+const ENV_DEBUG: &str = "COSMIC_UI_GTK_DEBUG";
+const ENV_DISABLE: &str = "COSMIC_UI_GTK_DISABLE";
+const ENV_NO_CSS: &str = "COSMIC_UI_GTK_NO_CSS";
+const ENV_CSS: &str = "COSMIC_UI_GTK_CSS";
+const ENV_CSS_EXTRA: &str = "COSMIC_UI_GTK_CSS_EXTRA";
+const ENV_ALPHA: &str = "COSMIC_UI_GTK_ALPHA";
+const ENV_WAYLAND_DISPLAY: &str = "WAYLAND_DISPLAY";
 const GDK_SKIP_PROTOCOLS: &str = "GDK_WAYLAND_DISABLE";
 const BLUR_MANAGER: &str = "ext_background_effect_manager_v1";
 const SKIP_SEPARATORS: [char; 5] = [':', ';', ',', ' ', '\t'];
-const WINDOW_DATA_KEY: &CStr = c"libcosmic-gtk-appearance";
-const PROCESS_OWNER_KEY: &CStr = c"libcosmic-gtk-appearance-owner";
-const DISPLAY_CLOSED_SIGNAL: &CStr = c"closed";
-const SOURCE_REMOVE: GBoolean = 0;
-const KEEP_EMISSION_HOOK: GBoolean = 1;
-const BLUR_EXTENT: i32 = 32767;
+const PROCESS_OWNER_KEY: &CStr = c"cosmic-ui-gtk-owner";
+const GLIB_SONAME: &CStr = c"libglib-2.0.so.0";
+const IDLE_ADD_SYMBOL: &CStr = c"g_idle_add";
 const SELF_PAINTING_ENGINES: [&CStr; 1] = [c"libxul.so"];
+const LIBREOFFICE_LIBRARIES: [&CStr; 2] = [c"libsofficeapp.so", c"libvclplug_gtk3lo.so"];
 
 static CLAIM_TOKEN: u8 = 1;
 static OBJECT_REFS: OnceLock<ObjectRefs> = OnceLock::new();
@@ -56,15 +62,11 @@ struct Session {
     library: Library,
     gtk: Gtk,
     toolkit: Toolkit,
-    wayland: Option<Wayland>,
-    searched_for_wayland: bool,
-    compositor: *mut c_void,
-    blur: Option<BlurManager>,
-    blur_display: *mut c_void,
-    searched_for_blur: bool,
+    blur: BlurState,
     decorations: Option<Decorations>,
     glass: Option<Glass>,
     styling: bool,
+    libreoffice: bool,
     provider: *mut c_void,
     provider_display: *mut c_void,
     css: Option<CString>,
@@ -81,17 +83,21 @@ unsafe impl Sync for SessionCell {}
 
 static SESSION: SessionCell = SessionCell(RefCell::new(None));
 
+fn is_owner(session: &Session) -> bool {
+    if session.owner != std::thread::current().id() {
+        log!("ignoring a call from a thread that did not start the session");
+        return false;
+    }
+    true
+}
+
 fn with_session<T>(act: impl FnOnce(&Session) -> T) -> Option<T> {
     let Ok(borrowed) = SESSION.0.try_borrow() else {
         log!("skipping a re-entrant call into the session");
         return None;
     };
     let session = borrowed.as_ref()?;
-    if session.owner != std::thread::current().id() {
-        log!("ignoring a call from a thread that did not start the session");
-        return None;
-    }
-    Some(act(session))
+    is_owner(session).then(|| act(session))
 }
 
 fn with_session_mut<T>(act: impl FnOnce(&mut Session) -> T) -> Option<T> {
@@ -100,28 +106,7 @@ fn with_session_mut<T>(act: impl FnOnce(&mut Session) -> T) -> Option<T> {
         return None;
     };
     let session = borrowed.as_mut()?;
-    if session.owner != std::thread::current().id() {
-        log!("ignoring a call from a thread that did not start the session");
-        return None;
-    }
-    Some(act(session))
-}
-
-struct WindowBlur {
-    effect: Option<BlurEffect>,
-    wl_surface: *mut c_void,
-}
-
-extern "C" fn release_window_blur(data: *mut c_void) {
-    let _ = catch_unwind(AssertUnwindSafe(|| {
-        if !data.is_null() {
-            unsafe { drop(Box::from_raw(data.cast::<WindowBlur>())) }
-        }
-    }));
-}
-
-extern "C" fn on_display_closed(_display: *mut c_void, _is_error: GBoolean, _data: *mut c_void) {
-    let _ = catch_unwind(wayland::note_display_closed);
+    is_owner(session).then(|| act(session))
 }
 
 #[used]
@@ -163,6 +148,12 @@ unsafe fn paints_its_own_background() -> bool {
     true
 }
 
+unsafe fn is_libreoffice() -> bool {
+    LIBREOFFICE_LIBRARIES
+        .into_iter()
+        .any(|soname| Library::resident(soname).is_some())
+}
+
 static CLAIMED_BLUR: OnceLock<bool> = OnceLock::new();
 
 pub(crate) fn claimed_blur() -> bool {
@@ -183,6 +174,21 @@ fn listing_with_blur_manager(listing: &str) -> String {
     }
 }
 
+fn thread_count_from_status(status: &str) -> Option<usize> {
+    status.lines().find_map(|line| {
+        let rest = line.strip_prefix("Threads:")?;
+        rest.trim().parse().ok()
+    })
+}
+
+fn is_single_threaded() -> bool {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .as_deref()
+        .and_then(thread_count_from_status)
+        .is_some_and(|count| count == 1)
+}
+
 unsafe fn claim_blur() {
     CLAIMED_BLUR.get_or_init(|| {
         let listing = std::env::var(GDK_SKIP_PROTOCOLS).unwrap_or_default();
@@ -194,6 +200,10 @@ unsafe fn claim_blur() {
             log!("GTK is already loaded, the blur stays with it");
             return false;
         }
+        if !is_single_threaded() {
+            log!("process is already multithreaded, leaving {GDK_SKIP_PROTOCOLS} untouched");
+            return false;
+        }
         std::env::set_var(GDK_SKIP_PROTOCOLS, listing_with_blur_manager(&listing));
         log!("asked GDK to skip {BLUR_MANAGER}");
         true
@@ -201,15 +211,15 @@ unsafe fn claim_blur() {
 }
 
 unsafe fn schedule_start() -> Option<()> {
-    let disabled = std::env::var_os("COSMIC_GTK_APPEARANCE_DISABLE").is_some();
-    let on_wayland = std::env::var_os("WAYLAND_DISPLAY").is_some();
+    let disabled = std::env::var_os(ENV_DISABLE).is_some();
+    let on_wayland = std::env::var_os(ENV_WAYLAND_DISPLAY).is_some();
     if disabled || !on_wayland || paints_its_own_background() {
         return None;
     }
     claim_blur();
-    let glib = Library::resident(c"libglib-2.0.so.0").unwrap_or_else(Library::global);
+    let glib = Library::resident(GLIB_SONAME).unwrap_or_else(Library::global);
     let idle_add: extern "C" fn(gtk::SourceFunc, *mut c_void) -> c_uint =
-        glib.symbol(c"g_idle_add")?;
+        glib.symbol(IDLE_ADD_SYMBOL)?;
     if !ffi::pin_in_memory(on_library_loaded as *const c_void) {
         log!("could not pin the library in memory, giving up");
         return None;
@@ -279,15 +289,11 @@ unsafe fn start_session() -> Option<()> {
         library,
         gtk,
         toolkit,
-        wayland: None,
-        searched_for_wayland: false,
-        compositor: ptr::null_mut(),
-        blur: None,
-        blur_display: ptr::null_mut(),
-        searched_for_blur: false,
+        blur: BlurState::new(),
         decorations: appearance.as_ref().map(|found| found.decorations),
         glass,
-        styling: std::env::var_os("COSMIC_GTK_APPEARANCE_NO_CSS").is_none(),
+        styling: std::env::var_os(ENV_NO_CSS).is_none(),
+        libreoffice: is_libreoffice(),
         provider: ptr::null_mut(),
         provider_display: ptr::null_mut(),
         css: None,
@@ -307,6 +313,10 @@ unsafe fn start_session() -> Option<()> {
             ptr::null_mut(),
             ptr::null(),
         );
+        if session.styling {
+            session.toolkit.drop_popover_arrows(&session.gtk);
+            session.toolkit.shrink_toolbar_icons(&session.gtk);
+        }
         each_toplevel(session, |window| defer_apply(session, window));
     })
 }
@@ -372,140 +382,23 @@ impl Session {
             return None;
         }
 
-        let frosted = self.attach_blur(window, surface);
-        if self.styling && frosted {
+        let frosted = self.blur.attach(
+            &self.library,
+            &self.gtk,
+            &self.toolkit,
+            self.glass.is_some(),
+            window,
+            surface,
+        );
+        if self.styling {
+            self.toolkit.shrink_toolbars_in(&self.gtk, window);
+        }
+        if frosted && self.styling {
             self.toolkit.mark_sidebar_titlebars(&self.gtk, window);
         }
         self.refresh_stylesheet(surface, frosted);
         self.start_watching();
         Some(())
-    }
-
-    unsafe fn attach_blur(&mut self, window: *mut c_void, surface: *mut c_void) -> bool {
-        if !self.searched_for_wayland {
-            self.searched_for_wayland = true;
-            self.wayland = Wayland::load(&self.library, &self.toolkit);
-            if self.wayland.is_none() {
-                log!("this GTK build has no wayland backend");
-            }
-        }
-        let Some(wayland) = self.wayland.as_ref() else {
-            return false;
-        };
-        let wl_surface = wayland.wl_surface_of(&self.gtk, surface);
-        if wl_surface.is_null() {
-            log!("surface does not come from the wayland backend");
-            return false;
-        }
-        if self.glass.is_none() {
-            self.detach_blur(surface);
-            return false;
-        }
-        let display = self.toolkit.display_of(surface);
-        if display.is_null() {
-            return false;
-        }
-        if !self.connect_blur(display) {
-            return false;
-        }
-        if self.blur_display != display {
-            log!("surface belongs to another display, leaving its blur alone");
-            return false;
-        }
-        if self.toolkit.gtk_owns_blur() {
-            return true;
-        }
-
-        let record = self.window_blur(surface);
-        if (*record).wl_surface == wl_surface {
-            return true;
-        }
-        (*record).effect = None;
-        (*record).wl_surface = ptr::null_mut();
-
-        let Some(effect) = self.blur.as_ref().and_then(|m| m.effect_for(wl_surface)) else {
-            log!("get_background_effect failed");
-            return false;
-        };
-        effect.set_region(self.compositor, BLUR_EXTENT);
-        (*record).effect = Some(effect);
-        (*record).wl_surface = wl_surface;
-        (self.gtk.widget_queue_draw)(window);
-        log!("blur attached to window {window:p}");
-        true
-    }
-
-    unsafe fn connect_blur(&mut self, display: *mut c_void) -> bool {
-        if !self.searched_for_blur {
-            self.searched_for_blur = true;
-            let Some(wayland) = self.wayland.as_ref() else {
-                return false;
-            };
-            let wl_display = (wayland.display_get_wl_display)(display);
-            let compositor = (wayland.display_get_wl_compositor)(display);
-            if wl_display.is_null() || compositor.is_null() {
-                log!("no wl_display or wl_compositor");
-            } else {
-                self.compositor = compositor;
-                self.blur_display = display;
-                self.blur = BlurManager::bind(wl_display);
-                self.watch_display(display);
-            }
-        }
-        match self.blur.as_ref() {
-            None => false,
-            Some(manager) if !manager.supports_blur() => {
-                log!(
-                    "compositor lacks the blur capability (caps=0x{:x})",
-                    manager.capabilities()
-                );
-                false
-            }
-            Some(_) => true,
-        }
-    }
-
-    unsafe fn watch_display(&self, display: *mut c_void) {
-        (self.gtk.signal_connect_data)(
-            display,
-            DISPLAY_CLOSED_SIGNAL.as_ptr(),
-            on_display_closed as *const c_void,
-            ptr::null_mut(),
-            ptr::null(),
-            0,
-        );
-    }
-
-    unsafe fn detach_blur(&self, surface: *mut c_void) {
-        let stored = self.stored_blur(surface);
-        if let Some(record) = stored.as_mut() {
-            if record.effect.take().is_some() {
-                record.wl_surface = ptr::null_mut();
-                log!("blur released, frosted glass is off");
-            }
-        }
-    }
-
-    unsafe fn stored_blur(&self, surface: *mut c_void) -> *mut WindowBlur {
-        (self.gtk.object_get_data)(surface, WINDOW_DATA_KEY.as_ptr()).cast::<WindowBlur>()
-    }
-
-    unsafe fn window_blur(&self, surface: *mut c_void) -> *mut WindowBlur {
-        let stored = self.stored_blur(surface);
-        if !stored.is_null() {
-            return stored;
-        }
-        let fresh = Box::into_raw(Box::new(WindowBlur {
-            effect: None,
-            wl_surface: ptr::null_mut(),
-        }));
-        (self.gtk.object_set_data_full)(
-            surface,
-            WINDOW_DATA_KEY.as_ptr(),
-            fresh.cast(),
-            release_window_blur as *const c_void,
-        );
-        fresh
     }
 
     unsafe fn refresh_stylesheet(&mut self, surface: *mut c_void, frosted: bool) {
@@ -531,6 +424,11 @@ impl Session {
             if provider.is_null() {
                 return;
             }
+            if !self.provider.is_null() {
+                if let Some(refs) = OBJECT_REFS.get() {
+                    (refs.object_unref)(self.provider);
+                }
+            }
             self.provider = provider;
             self.provider_display = display;
         } else {
@@ -550,13 +448,24 @@ impl Session {
         let glass = if frosted { self.glass } else { None };
         let mut css = cosmic::palette(self.toolkit.config_dir())
             .unwrap_or_else(|| self.toolkit.fallback_palette().to_string());
+        if let Some(theme) = self.decorations.as_ref() {
+            css.push_str(&style::palette_overrides(theme));
+        }
         css.push_str(
-            &read_env_file("COSMIC_GTK_APPEARANCE_CSS").unwrap_or_else(|| {
-                self.toolkit
-                    .stylesheet(glass.as_ref(), self.decorations.as_ref())
+            &read_env_file(ENV_CSS).unwrap_or_else(|| {
+                let mut sheet = self
+                    .toolkit
+                    .stylesheet(glass.as_ref(), self.decorations.as_ref());
+                if self.libreoffice && self.toolkit.is_gtk3() {
+                    if let Some(theme) = self.decorations.as_ref() {
+                        sheet.push('\n');
+                        sheet.push_str(&style::libreoffice_toolbar(theme));
+                    }
+                }
+                sheet
             }),
         );
-        if let Some(extra) = read_env_file("COSMIC_GTK_APPEARANCE_CSS_EXTRA") {
+        if let Some(extra) = read_env_file(ENV_CSS_EXTRA) {
             css.push('\n');
             css.push_str(&extra);
         }
@@ -614,20 +523,22 @@ fn resolve_glass(appearance: Option<&Appearance>) -> Option<Glass> {
     let Some(forced) = forced_opacity() else {
         return configured;
     };
-    Some(Glass {
-        window_opacity: forced,
-        sidebar_opacity: forced,
-        secondary_opacity: forced,
-        opaque_when_maximized: configured.is_some_and(|glass| glass.opaque_when_maximized),
-    })
+    let is_dark = appearance.is_none_or(|found| found.decorations.is_dark);
+    let opaque_when_maximized = configured.is_none_or(|glass| glass.opaque_when_maximized);
+    Some(Glass::from_window_opacity(
+        forced,
+        is_dark,
+        opaque_when_maximized,
+    ))
+}
+
+fn parse_opacity(raw: &str) -> Option<f64> {
+    let value: f64 = raw.parse().ok()?;
+    value.is_finite().then(|| value.clamp(MIN_OPACITY, 1.0))
 }
 
 fn forced_opacity() -> Option<f64> {
-    let value: f64 = std::env::var("COSMIC_GTK_APPEARANCE_ALPHA")
-        .ok()?
-        .parse()
-        .ok()?;
-    Some(value.clamp(MIN_OPACITY, 1.0))
+    parse_opacity(&std::env::var(ENV_ALPHA).ok()?)
 }
 
 fn read_env_file(variable: &str) -> Option<String> {
@@ -671,5 +582,67 @@ mod tests {
             "wp_viewporter"
         )));
         assert!(listing_with_blur_manager("wp_viewporter").starts_with("wp_viewporter"));
+    }
+
+    #[test]
+    fn thread_count_reads_proc_status_lines() {
+        assert_eq!(thread_count_from_status("Name:\tapp\nThreads:\t1\n"), Some(1));
+        assert_eq!(thread_count_from_status("Threads:\t4\n"), Some(4));
+        assert_eq!(thread_count_from_status("Name:\tapp\n"), None);
+    }
+
+    /// Rule 0.3: a panic must never unwind into GTK, GLib or libwayland, so
+    /// every function they call back runs its body inside `catch_unwind`.
+    #[test]
+    fn every_callback_the_host_calls_catches_panics() {
+        let sources = [
+            ("lib.rs", include_str!("lib.rs")),
+            ("blur.rs", include_str!("blur.rs")),
+            ("watch.rs", include_str!("watch.rs")),
+            ("wayland.rs", include_str!("wayland.rs")),
+            ("toolkit/mod.rs", include_str!("toolkit/mod.rs")),
+        ];
+        let empty_entry_points = ["g_io_module_load", "g_io_module_unload", "g_io_module_query"];
+        let mut checked = 0;
+        for (file, source) in sources {
+            for (at, _) in source.match_indices("extern \"C\" fn ") {
+                let rest = &source[at + "extern \"C\" fn ".len()..];
+                let name: String = rest
+                    .chars()
+                    .take_while(|c| c.is_alphanumeric() || *c == '_')
+                    .collect();
+                if name.is_empty() || empty_entry_points.contains(&name.as_str()) {
+                    continue;
+                }
+                let Some(open) = rest.find('{') else {
+                    continue;
+                };
+                if rest[..open].contains(';') {
+                    continue;
+                }
+                let body = &rest[open..];
+                if body.starts_with("{}") {
+                    continue;
+                }
+                let first_statement = body.lines().nth(1).unwrap_or_default();
+                assert!(
+                    first_statement.contains("catch_unwind"),
+                    "{file}: {name} must start with catch_unwind"
+                );
+                checked += 1;
+            }
+        }
+        assert!(checked >= 12, "only {checked} callbacks were found");
+    }
+
+    #[test]
+    fn parse_opacity_rejects_non_finite_and_clamps_range() {
+        assert_eq!(parse_opacity("NaN"), None);
+        assert_eq!(parse_opacity("inf"), None);
+        assert_eq!(parse_opacity("-inf"), None);
+        assert_eq!(parse_opacity(""), None);
+        assert_eq!(parse_opacity("0.0"), Some(MIN_OPACITY));
+        assert_eq!(parse_opacity("2.5"), Some(1.0));
+        assert_eq!(parse_opacity("0.78"), Some(0.78));
     }
 }

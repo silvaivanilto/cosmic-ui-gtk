@@ -1,0 +1,117 @@
+/* Size and spacing of every control, from the COSMIC spacing scale (`Spacing`,
+ * read from the theme or from `interface_density`): controls are `space_l`
+ * tall, text buttons take `space_s` at the sides, icon buttons `space_xxs`.
+ * Comes after the colour files of the components it sizes. */
+
+button.text-button, button.image-text-button {
+  min-height: ${button_min_height}px;
+  padding: 0 ${button_side}px;
+}
+
+button.image-button {
+  min-width: 16px;
+  min-height: 16px;
+  padding: ${icon_button_padding}px;
+}
+
+/* Every tab, wherever it sits (notebook on any side, libadwaita tab bar,
+ * stack switcher, in a header bar or not), has the same size: the
+ * `segmented_button` height of 32 (`TAB_HEIGHT`), at least 76px wide
+ * (`tab_bar.rs`), `space_s` at the sides, no gap between tabs
+ * (`button_spacing(0)`). The content is centred, so a close button never
+ * makes a tab taller. The themes give tabs a 4px margin and stack switcher
+ * buttons 100px of width. */
+notebook > header > tabs > tab, tabbar tab,
+stackswitcher > button, stackswitcher > button.text-button {
+  min-height: ${tab_height}px;
+  min-width: ${tab_min_width}px;
+  padding: 0 ${space_s}px;
+  margin: 0;
+}
+
+/* libcosmic `segmented_button` (`close_bounds`): the close icon is a bare
+ * 16px icon, 8px from the tab's edge. */
+notebook tab button.image-button, tabbar tab button.image-button {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+}
+
+notebook tab button.image-button:dir(ltr), tabbar tab button.tab-close-button:dir(ltr) {
+  margin-right: ${tab_close_margin}px;
+}
+
+notebook tab button.image-button:dir(rtl), tabbar tab button.tab-close-button:dir(rtl) {
+  margin-left: ${tab_close_margin}px;
+}
+
+spinbutton > button.up, spinbutton > button.down {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0 ${space_xxs}px;
+}
+
+spinbutton.vertical > button.up, spinbutton.vertical > button.down {
+  padding: ${space_xxs}px;
+}
+
+entry, spinbutton:not(.vertical) {
+  min-height: ${field_content}px;
+}
+
+entry {
+  padding-left: ${field_side}px;
+  padding-right: ${field_side}px;
+}
+
+/* libcosmic `dropdown` (`widget/dropdown/widget.rs`, `DEFAULT_GAP`): 4px
+ * between the text and the arrow, which GTK 3 sets flush against it. */
+combobox button.combo arrow:dir(ltr), box#combobox button.combo arrow:dir(ltr) {
+  margin-left: 4px;
+}
+
+combobox button.combo arrow:dir(rtl), box#combobox button.combo arrow:dir(rtl) {
+  margin-right: 4px;
+}
+
+combobox button.combo, box#combobox button.combo {
+  min-height: ${field_content}px;
+  padding: 0 ${field_side}px;
+}
+
+checkbutton check:dir(ltr) {
+  margin: 0 ${space_xxs}px 0 0;
+}
+
+checkbutton check:dir(rtl) {
+  margin: 0 0 0 ${space_xxs}px;
+}
+
+radiobutton radio:dir(ltr) {
+  margin: 0 ${space_xs}px 0 0;
+}
+
+radiobutton radio:dir(rtl) {
+  margin: 0 0 0 ${space_xs}px;
+}
+
+checkbutton check:only-child, radiobutton radio:only-child {
+  margin: 0;
+}
+
+checkbutton.text-button, radiobutton.text-button {
+  padding: 3px 0;
+}
+
+tooltip {
+  padding: ${space_xxs}px;
+}
+
+spinbutton.vertical > entry {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+checkbutton.text-button label, radiobutton.text-button label {
+  margin: 0;
+}

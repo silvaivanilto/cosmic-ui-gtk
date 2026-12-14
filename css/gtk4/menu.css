@@ -1,0 +1,119 @@
+/* Menus, menu bars and popovers: the floating surface, its items,
+ * separators, accelerators, and the checks and radios inside menus. */
+
+menubar > item {
+  border-radius: ${r_xl}px;
+  color: ${active_icon};
+}
+
+menubar > item:selected {
+  background-color: ${bg_component_hover};
+  box-shadow: none;
+}
+
+menubar > item:disabled {
+  color: ${bg_on_disabled};
+}
+
+popover.menu accelerator {
+  color: ${menu_accel};
+}
+
+popover > contents, popover.background > contents,
+menubar > item popover.menu.background popover.menu.background > contents {
+  border-radius: ${r_s}px;
+  border: 1px solid ${bg_component_divider};
+}
+
+popover.menu > contents, popover.menu.background > contents,
+dropdown > popover.menu.background > contents {
+  padding: 0;
+}
+
+popover.menu > contents > scrolledwindow > viewport > stack > box {
+  padding: 0;
+  margin: 0;
+}
+
+/* libcosmic `divider::horizontal::light`: 1px of the container divider,
+ * 8px in from each end (`FillMode::Padded(8)`). */
+popover separator {
+  background-color: ${bg_divider};
+}
+
+popover separator.horizontal {
+  margin: 0 8px;
+  min-height: 1px;
+}
+
+popover separator.vertical {
+  margin: 8px 0;
+  min-width: 1px;
+}
+
+popover.menu modelbutton, popover.menu list > row, popover.menu listview > row {
+  min-height: 28px;
+  padding: 4px 16px;
+  margin: 0;
+  border-radius: ${r_s}px;
+}
+
+popover.emoji-picker emoji, emoji-completion-row {
+  min-height: 32px;
+  border-radius: ${r_s}px;
+}
+
+popover.menu modelbutton:hover, popover.menu modelbutton:selected {
+  background-color: ${bg_component_hover};
+}
+
+popover.menu check, popover.menu radio,
+popover.menu check:hover, popover.menu radio:hover,
+popover.menu check:checked:hover, popover.menu radio:checked:hover,
+popover.menu check:disabled, popover.menu radio:disabled {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+popover.menu check:checked, popover.menu check:checked:hover,
+popover.menu radio:checked, popover.menu radio:checked:hover {
+  color: ${active_icon};
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+}
+
+popover.menu check:disabled, popover.menu radio:disabled {
+  color: ${bg_on_disabled};
+}
+
+/* libcosmic `menu_tree.rs`: a checked item shows `object-select-symbolic` at
+ * 16px, checks and radios alike, then `space_xxs` to the text; the item's own
+ * 16px padding is its only inset. */
+popover.menu check, popover.menu radio {
+  min-width: 16px;
+  min-height: 16px;
+  -gtk-icon-size: 16px;
+  padding: 0;
+}
+
+popover.menu check.left, popover.menu radio.left {
+  margin-left: 0;
+  margin-right: ${space_xxs}px;
+}
+
+popover.menu check.right, popover.menu radio.right {
+  margin-left: ${space_xxs}px;
+  margin-right: 0;
+}
+
+/* libcosmic `menu_tree.rs`: a folder ends with `pan-end-symbolic` at 16px in
+ * the item's colour, against the item's padding; libadwaita draws
+ * `go-next-symbolic` at 30% and pulls it 2px into the padding. */
+popover.menu modelbutton arrow {
+  opacity: 1;
+}
+
+popover.menu modelbutton arrow.right {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+  margin-right: 0;
+}

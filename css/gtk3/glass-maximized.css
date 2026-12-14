@@ -1,0 +1,31 @@
+/* A maximized or fullscreen window turns solid again. Only with frosted glass
+ * and COSMIC's "opaque when maximized". */
+
+window:not(.popup).maximized.background,
+window:not(.popup).fullscreen.background,
+dialog:not(.popup).maximized.background,
+dialog:not(.popup).fullscreen.background,
+messagedialog:not(.popup).maximized.background,
+messagedialog:not(.popup).fullscreen.background,
+window.csd:not(.popup).maximized decoration,
+window.csd:not(.popup).fullscreen decoration,
+dialog.csd:not(.popup).maximized decoration,
+dialog.csd:not(.popup).fullscreen decoration,
+messagedialog.csd:not(.popup).maximized decoration,
+messagedialog.csd:not(.popup).fullscreen decoration {
+  background-color: @window_bg_color;
+}
+
+window:not(.popup).maximized headerbar, window:not(.popup).maximized .titlebar,
+window:not(.popup).maximized menubar, window:not(.popup).maximized .menubar,
+window:not(.popup).fullscreen headerbar, window:not(.popup).fullscreen .titlebar,
+window:not(.popup).fullscreen menubar, window:not(.popup).fullscreen .menubar,
+dialog:not(.popup).maximized headerbar, dialog:not(.popup).maximized .titlebar,
+dialog:not(.popup).maximized menubar, dialog:not(.popup).maximized .menubar {
+  background-color: @headerbar_bg_color;
+}
+
+.maximized .sidebar:not(separator), .maximized placessidebar, .maximized placessidebar list,
+.fullscreen .sidebar:not(separator), .fullscreen placessidebar, .fullscreen placessidebar list {
+  background-color: @sidebar_bg_color;
+}

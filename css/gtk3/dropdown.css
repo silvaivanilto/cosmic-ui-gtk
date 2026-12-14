@@ -1,0 +1,38 @@
+/* The list button of a dropdown and of a combo without an entry, libcosmic
+ * `dropdown` (`pick_list` style): transparent at rest, `background.base` under
+ * the pointer and pressed, transparent again while open, `radius_m`. Comes
+ * after the tab and spin button files. */
+
+combobox > box > button.combo:only-child,
+box#combobox > button.combo:only-child {
+  border-radius: ${r_m}px;
+  -gtk-outline-radius: ${r_m}px;
+}
+
+combobox > box > button.combo:only-child:not(.suggested-action):not(.destructive-action),
+box#combobox > button.combo:only-child:not(.suggested-action):not(.destructive-action) {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: ${hc_outline};
+  color: ${bg_on};
+}
+
+combobox > box > button.combo:only-child:not(.suggested-action):not(.destructive-action):hover,
+box#combobox > button.combo:only-child:not(.suggested-action):not(.destructive-action):hover,
+combobox > box > button.combo:only-child:not(.suggested-action):not(.destructive-action):active,
+box#combobox > button.combo:only-child:not(.suggested-action):not(.destructive-action):active {
+  background-color: ${bg_base};
+}
+
+combobox > box > button.combo:only-child:not(.suggested-action):not(.destructive-action):checked,
+box#combobox > button.combo:only-child:not(.suggested-action):not(.destructive-action):checked,
+combobox > box > button.combo:only-child:not(.suggested-action):not(.destructive-action):checked:hover,
+box#combobox > button.combo:only-child:not(.suggested-action):not(.destructive-action):checked:hover {
+  background-color: transparent;
+}
+
+combobox > box > button.combo:only-child:not(.suggested-action):not(.destructive-action):disabled,
+box#combobox > button.combo:only-child:not(.suggested-action):not(.destructive-action):disabled {
+  background-color: transparent;
+  color: ${bg_on_disabled};
+}

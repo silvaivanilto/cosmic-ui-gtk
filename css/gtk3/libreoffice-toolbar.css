@@ -1,0 +1,14 @@
+/* LibreOffice (VCL `gtk3`): paints its toolbars and document workspace on the
+ * same Cairo surface, so mark the toolbar area (`mpToolbarStyle`, which
+ * carries `.toolbar`) with a 1px line above and below it, across the whole
+ * width, in the colour every other divider uses (`bg_divider`). Loaded only
+ * inside LibreOffice processes. */
+
+toolbar.toolbar {
+  background-image:
+    linear-gradient(${bg_divider}, ${bg_divider}),
+    linear-gradient(${bg_divider}, ${bg_divider});
+  background-size: 100% 1px, 100% 1px;
+  background-position: left top, left bottom;
+  background-repeat: no-repeat;
+}

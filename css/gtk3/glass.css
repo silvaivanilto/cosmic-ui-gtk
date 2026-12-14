@@ -1,0 +1,29 @@
+/* Frosted glass: the window, sidebar and secondary sidebar take the opacity
+ * COSMIC asks for. Only when frosted glass is on. */
+
+window.csd:not(.popup) decoration, dialog.csd:not(.popup) decoration,
+messagedialog.csd:not(.popup) decoration {
+  background-color: alpha(@window_bg_color, ${window});
+}
+
+window.background.csd:not(.popup), dialog.background.csd:not(.popup),
+messagedialog.background.csd:not(.popup) {
+  background-color: transparent;
+}
+
+window.background:not(.csd):not(.popup), dialog.background:not(.csd):not(.popup),
+messagedialog.background:not(.csd):not(.popup) {
+  background-color: alpha(@window_bg_color, ${window});
+}
+
+.sidebar:not(separator), placessidebar, placessidebar list {
+  background-color: alpha(@sidebar_bg_color, ${sidebar});
+}
+
+headerbar.cosmic-sidebar-titlebar, .titlebar.cosmic-sidebar-titlebar {
+  background-color: alpha(@sidebar_bg_color, ${sidebar});
+}
+
+textview, textview text {
+  background-color: @view_bg_color;
+}

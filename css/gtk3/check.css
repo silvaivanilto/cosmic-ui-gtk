@@ -1,0 +1,79 @@
+/* Check buttons and radio buttons, libcosmic `checkbox` and `radio`. */
+
+checkbutton check,
+treeview.view check {
+  border-radius: ${r_xs}px;
+}
+
+radiobutton radio,
+treeview.view radio {
+  border-radius: 9999px;
+}
+
+checkbutton check,
+treeview.view check,
+radiobutton radio,
+treeview.view radio {
+  min-width: 12px;
+  min-height: 12px;
+  padding: 1px;
+  background-color: ${small_widget};
+  border: 1px solid ${neutral_8};
+  box-shadow: none;
+  background-image: none;
+}
+
+checkbutton check:hover,
+treeview.view check:hover,
+radiobutton radio:hover,
+treeview.view radio:hover {
+  background-color: ${small_widget_hover};
+}
+
+checkbutton check:checked,
+treeview.view check:checked,
+checkbutton check:indeterminate,
+treeview.view check:indeterminate,
+radiobutton radio:checked,
+treeview.view radio:checked {
+  background-color: ${accent};
+  border-color: ${accent};
+  color: ${accent_state_on};
+}
+
+checkbutton check:checked:hover,
+treeview.view check:checked:hover,
+checkbutton check:indeterminate:hover,
+treeview.view check:indeterminate:hover {
+  background-color: ${accent_state_hover};
+}
+
+radiobutton radio:checked:hover,
+treeview.view radio:checked:hover {
+  background-color: ${accent_lifted};
+}
+
+checkbutton check:disabled,
+treeview.view check:disabled,
+radiobutton radio:disabled,
+treeview.view radio:disabled {
+  background-color: ${small_widget_disabled};
+  border-color: ${neutral_8_disabled};
+}
+
+checkbutton check:checked:disabled,
+treeview.view check:checked:disabled,
+checkbutton check:indeterminate:disabled,
+treeview.view check:indeterminate:disabled,
+radiobutton radio:checked:disabled,
+treeview.view radio:checked:disabled {
+  background-color: ${accent_disabled};
+  border-color: ${accent_disabled};
+  color: ${accent_state_on};
+}
+
+/* The focus ring of a check or radio button follows the row radius GTK 4 gives
+ * the whole button (`radius_s`). */
+checkbutton, radiobutton {
+  -gtk-outline-radius: ${r_s}px;
+}

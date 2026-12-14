@@ -1,0 +1,126 @@
+/* Header bars and window controls. Written with or without a COSMIC theme:
+ * without one the values fall back to the toolkit's own colours. */
+
+headerbar, headerbar:backdrop, headerbar > windowhandle, windowhandle, .titlebar,
+toolbarview > .top-bar, toolbarview > .top-bar.raised,
+toolbarview > .bottom-bar, toolbarview > .bottom-bar.raised {
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: @headerbar_fg_color;
+  transition: none;
+}
+
+menubar, menubar:backdrop {
+  background: none;
+  box-shadow: none;
+  border: none;
+  transition: none;
+}
+
+headerbar:backdrop > windowhandle,
+toolbarview > .top-bar:backdrop > windowhandle,
+toolbarview > .bottom-bar:backdrop > windowhandle {
+  filter: none;
+}
+
+headerbar button.titlebutton,
+headerbar button.titlebutton:disabled,
+/* libadwaita's window controls are `button.image-button`: the
+ * `.image-button` forms keep `button.image-button` (0,1,1) from giving them
+ * its padding at rest, which made them shrink by 14px under the pointer. */
+windowcontrols > button, windowcontrols > button.flat,
+windowcontrols > button.image-button,
+windowcontrols > button:hover, windowcontrols > button:active,
+windowcontrols > button:checked, windowcontrols > button:disabled {
+  background: none;
+  box-shadow: none;
+  border: none;
+  outline: none;
+  margin: 0;
+  padding: 0;
+  min-width: 32px;
+  min-height: 32px;
+  transition: none;
+}
+
+windowcontrols > button > image {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border-radius: ${radius};
+  min-width: 16px;
+  min-height: 16px;
+  padding: 8px;
+  transition: none;
+}
+
+windowcontrols > button:hover > image,
+windowcontrols > button:checked > image {
+  background-color: ${hover};
+}
+
+windowcontrols > button:active > image {
+  background-color: ${pressed};
+}
+
+windowcontrols > button, windowcontrols > button > image {
+  color: ${active_icon};
+}
+
+windowcontrols > button:disabled, windowcontrols > button:disabled > image {
+  color: ${disabled_icon};
+}
+
+/* Unfocused, libcosmic fades only the icon of a `HeaderBar` button: 0.75 at
+ * rest, 0.80 under the pointer and pressed. The hover fill keeps its colour. */
+windowcontrols > button:backdrop, windowcontrols > button:backdrop > image,
+windowcontrols > button > image:backdrop {
+  color: alpha(${backdrop_icon}, 0.75);
+}
+
+windowcontrols > button:backdrop:hover, windowcontrols > button:backdrop:hover > image,
+windowcontrols > button:backdrop:active, windowcontrols > button:backdrop:active > image {
+  color: alpha(${backdrop_icon}, 0.80);
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised), .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised) {
+  background-color: transparent;
+  border-radius: ${radius};
+  color: ${active_icon};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):hover, headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):checked,
+.titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):hover, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):checked {
+  background-color: ${hover};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):active, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):active {
+  background-color: ${pressed};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):disabled, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):disabled {
+  background-color: transparent;
+  color: ${disabled_icon};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):backdrop, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):backdrop {
+  color: ${backdrop_icon};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised).toggle, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised).toggle {
+  border-radius: ${nav_toggle_radius};
+}
+
+headerbar menubutton > button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised).toggle, .titlebar menubutton > button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised).toggle {
+  border-radius: ${radius};
+}
+
+headerbar .title, headerbar .subtitle, .titlebar .title, .titlebar .subtitle {
+  color: @headerbar_fg_color;
+}
+
+headerbar .title:backdrop, headerbar .subtitle:backdrop,
+.titlebar .title:backdrop, .titlebar .subtitle:backdrop {
+  color: ${backdrop_icon};
+}

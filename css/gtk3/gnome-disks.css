@@ -1,0 +1,22 @@
+/* GNOME Disks: the disk grid and storage bar. */
+
+.gnome-disk-utility-grid, .storage-bar .trough, .storage-bar .fill-block:only-child {
+  border-radius: ${r_s}px ${r_s}px 0px 0px;
+}
+
+.storage-bar .fill-block:first-child {
+  border-radius: ${r_s}px 0px 0px 0px;
+}
+
+.storage-bar .fill-block:last-child {
+  border-radius: 0px ${r_s}px 0px 0px;
+}
+
+.storage-bar .disk-bar {
+  border-radius: ${r_s}px;
+}
+
+.gnome-disk-utility-grid:selected, .gnome-disk-utility-grid:selected:backdrop {
+  background-image: none;
+  background-color: ${nav_active};
+}

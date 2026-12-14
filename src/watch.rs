@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Marcelo
 
-use std::cell::UnsafeCell;
+use std::cell::RefCell;
 use std::ffi::{c_char, c_int, c_uint, c_void, CString};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::ptr;
+use std::thread::ThreadId;
 
-use crate::gtk::{AddFdSource, GBoolean, TimeoutAdd};
+use crate::gtk::{AddFdSource, GBoolean, TimeoutAdd, SOURCE_REMOVE};
 use crate::log;
 
 const IN_CLOEXEC: c_int = 0o2_000_000;
@@ -36,7 +37,6 @@ const G_IO_BROKEN: c_uint = 8 | 16 | 32;
 const G_PRIORITY_DEFAULT: c_int = 0;
 const G_SOURCE_CONTINUE: c_int = 1;
 const G_SOURCE_DROP: c_int = 0;
-const G_SOURCE_REMOVE: GBoolean = 0;
 const SETTLE_MILLISECONDS: c_uint = 150;
 
 extern "C" {
@@ -52,19 +52,36 @@ struct Pending {
     scheduled: bool,
     fd: c_int,
     paths: Vec<CString>,
+    owner: Option<ThreadId>,
 }
 
-struct State(UnsafeCell<Pending>);
+struct State(RefCell<Pending>);
 
 unsafe impl Sync for State {}
 
-static STATE: State = State(UnsafeCell::new(Pending {
+static STATE: State = State(RefCell::new(Pending {
     handler: None,
     timeout_add: None,
     scheduled: false,
     fd: -1,
     paths: Vec::new(),
+    owner: None,
 }));
+
+fn with_state_mut<T>(act: impl FnOnce(&mut Pending) -> T) -> Option<T> {
+    let Ok(mut state) = STATE.0.try_borrow_mut() else {
+        log!("skipping a re-entrant call into the appearance watch");
+        return None;
+    };
+    let current = std::thread::current().id();
+    if let Some(owner) = state.owner {
+        if owner != current {
+            log!("ignoring an appearance watch call from another thread");
+            return None;
+        }
+    }
+    Some(act(&mut state))
+}
 
 unsafe fn arm(fd: c_int, paths: &[CString]) -> usize {
     paths
@@ -111,83 +128,93 @@ unsafe fn drain_events(fd: c_int) -> bool {
 }
 
 extern "C" fn drain(fd: c_int, condition: c_uint, _data: *mut c_void) -> c_int {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let state = &mut *STATE.0.get();
-        if condition & G_IO_BROKEN != 0 {
-            log!("the appearance watch broke, giving up on live updates");
-            close(fd);
-            state.fd = -1;
-            return G_SOURCE_DROP;
-        }
-        if drain_events(fd) {
-            let rearmed = arm(fd, &state.paths);
-            log!("a watched directory was replaced, re-armed {rearmed} of them");
-        }
-        if let (false, Some(timeout_add)) = (state.scheduled, state.timeout_add) {
-            state.scheduled = true;
-            timeout_add(SETTLE_MILLISECONDS, settle, ptr::null_mut());
-        }
-        G_SOURCE_CONTINUE
+    catch_unwind(AssertUnwindSafe(|| {
+        with_state_mut(|state| unsafe {
+            if condition & G_IO_BROKEN != 0 {
+                log!("the appearance watch broke, giving up on live updates");
+                close(fd);
+                state.fd = -1;
+                return G_SOURCE_DROP;
+            }
+            if drain_events(fd) {
+                let rearmed = arm(fd, &state.paths);
+                log!("a watched directory was replaced, re-armed {rearmed} of them");
+            }
+            if let (false, Some(timeout_add)) = (state.scheduled, state.timeout_add) {
+                state.scheduled = true;
+                timeout_add(SETTLE_MILLISECONDS, settle, ptr::null_mut());
+            }
+            G_SOURCE_CONTINUE
+        })
+        .unwrap_or(G_SOURCE_CONTINUE)
     }))
     .unwrap_or(G_SOURCE_CONTINUE)
 }
 
 extern "C" fn settle(_data: *mut c_void) -> GBoolean {
-    let _ = catch_unwind(AssertUnwindSafe(|| unsafe {
-        let state = &mut *STATE.0.get();
-        state.scheduled = false;
-        if let Some(handler) = state.handler {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        let handler = with_state_mut(|state| {
+            state.scheduled = false;
+            state.handler
+        })
+        .flatten();
+        if let Some(handler) = handler {
             handler();
         }
     }));
-    G_SOURCE_REMOVE
+    SOURCE_REMOVE
 }
 
-pub unsafe fn directories(
+pub(crate) unsafe fn directories(
     paths: &[&Path],
     add_source: AddFdSource,
     timeout_add: TimeoutAdd,
     handler: fn(),
 ) -> bool {
-    let state = &mut *STATE.0.get();
-    let fresh = state.fd < 0;
-    if fresh {
-        let fd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
-        if fd < 0 {
-            return false;
+    with_state_mut(|state| {
+        if state.owner.is_none() {
+            state.owner = Some(std::thread::current().id());
         }
-        state.fd = fd;
-    }
-    state.paths = paths
-        .iter()
-        .filter_map(|path| path.to_str().and_then(|text| CString::new(text).ok()))
-        .collect();
-    let watched = arm(state.fd, &state.paths);
-    if watched == 0 {
+        let fresh = state.fd < 0;
         if fresh {
-            close(state.fd);
-            state.fd = -1;
+            let fd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
+            if fd < 0 {
+                return false;
+            }
+            state.fd = fd;
         }
-        return false;
-    }
-    state.handler = Some(handler);
-    state.timeout_add = Some(timeout_add);
-    if fresh {
-        let source = add_source(
-            G_PRIORITY_DEFAULT,
-            state.fd,
-            G_IO_IN,
-            drain,
-            ptr::null_mut(),
-            ptr::null(),
-        );
-        if source == 0 {
-            log!("could not watch the appearance files");
-            close(state.fd);
-            state.fd = -1;
+        state.paths = paths
+            .iter()
+            .filter_map(|path| path.to_str().and_then(|text| CString::new(text).ok()))
+            .collect();
+        let watched = arm(state.fd, &state.paths);
+        if watched == 0 {
+            if fresh {
+                close(state.fd);
+                state.fd = -1;
+            }
             return false;
         }
-    }
-    log!("watching {watched} directories for appearance changes");
-    true
+        state.handler = Some(handler);
+        state.timeout_add = Some(timeout_add);
+        if fresh {
+            let source = add_source(
+                G_PRIORITY_DEFAULT,
+                state.fd,
+                G_IO_IN,
+                drain,
+                ptr::null_mut(),
+                ptr::null(),
+            );
+            if source == 0 {
+                log!("could not watch the appearance files");
+                close(state.fd);
+                state.fd = -1;
+                return false;
+            }
+        }
+        log!("watching {watched} directories for appearance changes");
+        true
+    })
+    .unwrap_or(false)
 }

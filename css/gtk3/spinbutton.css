@@ -1,0 +1,48 @@
+/* Spin buttons, horizontal and vertical: the field is an entry, the + and -
+ * buttons are flat icon buttons. */
+
+spinbutton > entry, spinbutton > entry:hover,
+spinbutton > entry:focus, spinbutton > entry:disabled {
+  border: none;
+  background-color: transparent;
+  outline: none;
+}
+
+spinbutton > button.up,
+spinbutton > button.down,
+spinbutton.vertical > button.up,
+spinbutton.vertical > button.down,
+.osd spinbutton > button.up,
+.osd spinbutton > button.down {
+  background-color: transparent;
+  border: none;
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+spinbutton > button.up:hover,
+spinbutton > button.down:hover,
+spinbutton.vertical > button.up:hover,
+spinbutton.vertical > button.down:hover,
+.osd spinbutton > button.up:hover,
+.osd spinbutton > button.down:hover {
+  background-color: ${hover};
+}
+
+spinbutton > button.up:active,
+spinbutton > button.down:active,
+spinbutton.vertical > button.up:active,
+spinbutton.vertical > button.down:active,
+.osd spinbutton > button.up:active,
+.osd spinbutton > button.down:active {
+  background-color: ${pressed};
+}
+
+spinbutton > button.up:disabled,
+spinbutton > button.down:disabled,
+spinbutton.vertical > button.up:disabled,
+spinbutton.vertical > button.down:disabled,
+.osd spinbutton > button.up:disabled,
+.osd spinbutton > button.down:disabled {
+  background-color: transparent;
+}

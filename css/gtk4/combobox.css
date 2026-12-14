@@ -1,0 +1,77 @@
+/* Combo boxes with an entry, which libcosmic draws as a text input, and the
+ * popup list of combos and dropdowns. */
+
+combobox > box.linked > entry:not(:only-child) {
+  border-right-width: 0px;
+  border-top-right-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+combobox > box.linked > entry:focus-within {
+  border-color: ${accent};
+  outline: none;
+}
+
+combobox > box.linked > entry + button.combo,
+combobox > box.linked > entry + button.combo:hover,
+combobox > box.linked > entry + button.combo:focus-visible,
+combobox > box.linked > entry + button.combo:checked,
+combobox > box.linked > entry + button.combo:active,
+combobox > box.linked > entry + button.combo:disabled {
+  background-color: ${small_widget};
+  border: 2px solid ${bg_component_divider};
+  border-left-width: 0px;
+  border-radius: 0px ${r_s}px ${r_s}px 0px;
+}
+
+combobox > box.linked > entry:hover + button.combo,
+combobox > box.linked > entry:hover + button.combo:hover,
+combobox > box.linked > entry:hover + button.combo:checked,
+combobox > box.linked > entry:hover + button.combo:active,
+combobox > box.linked > entry:focus-within + button.combo,
+combobox > box.linked > entry:focus-within + button.combo:hover,
+combobox > box.linked > entry:focus-within + button.combo:focus-visible,
+combobox > box.linked > entry:focus-within + button.combo:checked,
+combobox > box.linked > entry:focus-within + button.combo:active {
+  background-color: ${small_widget};
+  border: 2px solid ${accent};
+  border-left-width: 0px;
+  border-radius: 0px ${r_s}px ${r_s}px 0px;
+}
+
+dropdown > popover listview, dropdown > popover listview > row,
+combobox popover row {
+  margin: 0;
+}
+
+/* libcosmic `dropdown::menu`: 8px around each item (`DEFAULT_PADDING`) and no
+ * minimum height, the selected one semibold in `accent_text`, the list without
+ * a border. The popup is a `popover.menu`, so the `.menu` forms are needed to
+ * outrank the menu rows in menu.css. */
+dropdown > popover listview > row, combobox popover row,
+dropdown > popover.menu listview > row, combobox popover.menu list > row,
+combobox popover.menu listview > row {
+  border-radius: ${r_m}px;
+  min-height: 0;
+  padding: 8px;
+}
+
+dropdown > popover listview > row:hover, combobox popover row:hover {
+  background-color: ${primary_component_hover};
+}
+
+dropdown > popover listview > row:selected, combobox popover row:selected {
+  background-color: ${primary_component_hover};
+  color: ${active_icon};
+  font-weight: 600;
+}
+
+dropdown > popover check, dropdown > popover row image {
+  color: ${active_icon};
+}
+
+dropdown > popover > contents, dropdown > popover.background > contents,
+combobox popover > contents, combobox popover.background > contents {
+  border-radius: ${r_m}px;
+  border: none;
+}

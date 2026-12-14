@@ -1,0 +1,99 @@
+/* Check buttons and radio buttons, libcosmic `checkbox` and `radio`. */
+
+checkbutton {
+  border-radius: ${r_s}px;
+}
+
+checkbutton.grouped, checkbutton.selection-mode {
+  border-radius: ${r_xl}px;
+}
+
+check,
+checkbutton > check,
+checkbutton.selection-mode check {
+  border-radius: ${r_xs}px;
+}
+
+radio,
+checkbutton > radio,
+checkbutton.selection-mode radio {
+  border-radius: 9999px;
+}
+
+check,
+checkbutton > check,
+checkbutton.selection-mode check,
+radio,
+checkbutton > radio,
+checkbutton.selection-mode radio {
+  min-width: 12px;
+  min-height: 12px;
+  padding: 1px;
+  -gtk-icon-size: 12px;
+  background-color: ${small_widget};
+  border: 1px solid ${neutral_8};
+  box-shadow: none;
+}
+
+check:hover,
+checkbutton > check:hover,
+checkbutton.selection-mode check:hover,
+radio:hover,
+checkbutton > radio:hover,
+checkbutton.selection-mode radio:hover {
+  background-color: ${small_widget_hover};
+}
+
+check:checked,
+checkbutton > check:checked,
+checkbutton.selection-mode check:checked,
+check:indeterminate,
+checkbutton > check:indeterminate,
+checkbutton.selection-mode check:indeterminate,
+radio:checked,
+checkbutton > radio:checked,
+checkbutton.selection-mode radio:checked {
+  background-color: ${accent};
+  border-color: ${accent};
+  color: ${accent_state_on};
+}
+
+check:checked:hover,
+checkbutton > check:checked:hover,
+checkbutton.selection-mode check:checked:hover,
+check:indeterminate:hover,
+checkbutton > check:indeterminate:hover,
+checkbutton.selection-mode check:indeterminate:hover {
+  background-color: ${accent_state_hover};
+}
+
+radio:checked:hover,
+checkbutton > radio:checked:hover,
+checkbutton.selection-mode radio:checked:hover {
+  background-color: ${accent_lifted};
+}
+
+check:disabled,
+checkbutton > check:disabled,
+checkbutton.selection-mode check:disabled,
+radio:disabled,
+checkbutton > radio:disabled,
+checkbutton.selection-mode radio:disabled {
+  background-color: ${small_widget_disabled};
+  border-color: ${neutral_8_disabled};
+  filter: none;
+}
+
+check:checked:disabled,
+checkbutton > check:checked:disabled,
+checkbutton.selection-mode check:checked:disabled,
+check:indeterminate:disabled,
+checkbutton > check:indeterminate:disabled,
+checkbutton.selection-mode check:indeterminate:disabled,
+radio:checked:disabled,
+checkbutton > radio:checked:disabled,
+checkbutton.selection-mode radio:checked:disabled {
+  background-color: ${accent_disabled};
+  border-color: ${accent_disabled};
+  color: ${accent_state_on};
+}

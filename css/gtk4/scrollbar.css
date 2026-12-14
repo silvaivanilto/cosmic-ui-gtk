@@ -1,0 +1,33 @@
+/* Scroll bars: no outer border (libcosmic `Scrollable`). */
+
+scrollbar {
+  border: none;
+  box-shadow: none;
+}
+
+/* libcosmic `Scrollable::Permanent`: the rail in `small_widget` at 0.7. */
+scrollbar > range > trough, scrollbar trough {
+  border-radius: ${r_s}px;
+  background-color: ${scrollbar_trough};
+}
+
+scrollbar > range > trough > slider, scrollbar slider {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: ${r_s}px;
+  background-color: ${scrollbar_thumb};
+}
+
+/* libcosmic's scroll bar keeps its size under the pointer and while dragged
+ * (`scrollable.rs`: 8 wide with 8 around it). libadwaita narrows an overlay
+ * indicator to 4px of margin until it is hovered and animates the change, so
+ * the bar would grow and slide; the margin stays at 8 in every state. */
+scrollbar.vertical > range > trough {
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+scrollbar.horizontal > range > trough {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}

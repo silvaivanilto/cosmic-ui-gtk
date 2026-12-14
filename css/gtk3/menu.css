@@ -1,0 +1,174 @@
+/* Menus, menu bars and popovers: the floating surface, its items,
+ * separators, accelerators, and the checks and radios inside menus. */
+
+menu menuitem image, menu menuitem > box > image {
+  margin-right: ${space_xxs}px;
+}
+
+menu menuitem:disabled image {
+  color: ${bg_on_disabled};
+}
+
+menubar > menuitem, .menubar > menuitem {
+  border-radius: ${r_xl}px;
+  color: ${active_icon};
+}
+
+menubar > menuitem:hover, .menubar > menuitem:hover {
+  background-color: ${bg_component_hover};
+  box-shadow: none;
+}
+
+menubar > menuitem:disabled, .menubar > menuitem:disabled {
+  color: ${bg_on_disabled};
+}
+
+.csd.popup decoration {
+  border-radius: ${r_s}px;
+  border: none;
+  box-shadow: none;
+}
+
+/* libcosmic menus (§12.1): `background.component`, a 1px
+ * `background.component.divider` border expanded 1px around the items
+ * (`background_expand`), `radius_s`, items edge to edge. A `GtkMenu` lays its
+ * items over its CSS border, so a highlighted item hid the line: the line is
+ * drawn inside 1px of padding instead, which the items keep clear of. */
+menu, .menu, .context-menu {
+  padding: 1px;
+  background-color: ${bg_component_base};
+  background-image: none;
+  border-radius: ${r_s}px;
+  border: none;
+  box-shadow: inset 0 0 0 1px ${bg_component_divider};
+}
+
+menu menuitem accelerator, .menu menuitem accelerator, .context-menu menuitem accelerator {
+  color: ${menu_accel};
+}
+
+popover.background, .csd popover.background {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+popover.background > * {
+  background-color: ${bg_component_base};
+  border: 1px solid ${bg_component_divider};
+  border-radius: ${r_s}px;
+  padding: ${space_xxs}px;
+}
+
+popover.background.menu > * {
+  padding: 0;
+}
+
+/* A popover menu's `GtkMenuSectionBox` gets 10px of margin from GTK's code,
+ * which left its items inset from the border, unlike every other menu. */
+popover.background.menu > stack > box {
+  margin: -10px;
+}
+
+/* A plain popover holding a box of model buttons is a menu built by hand, as
+ * GTK's file chooser builds its context menu. That box is the popover's frame
+ * (`popover.background > *`), padded `space_xxs` inside its border, which left
+ * the items inset. The buttons reach over the padding so the items run edge to
+ * edge like every other menu, and a separator keeps the 8px inset of
+ * `Rule::LightDivider` from the border. */
+popover.background:not(.menu) > box > modelbutton {
+  margin-left: -${space_xxs}px;
+  margin-right: -${space_xxs}px;
+}
+
+popover.background:not(.menu) > box > modelbutton:first-child {
+  margin-top: -${space_xxs}px;
+}
+
+popover.background:not(.menu) > box > modelbutton:last-child {
+  margin-bottom: -${space_xxs}px;
+}
+
+popover.background:not(.menu) > box > separator.horizontal {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+popover.background.osd > * {
+  background-color: ${osd_bg};
+  border: none;
+}
+
+/* libcosmic `divider::horizontal::light`: 1px of the container divider,
+ * 8px in from each end (`FillMode::Padded(8)`). */
+menu separator, .menu separator, popover separator {
+  background-color: ${bg_divider};
+}
+
+menu separator, .menu separator, popover separator.horizontal {
+  margin: 0 8px;
+  min-height: 1px;
+}
+
+popover separator.vertical {
+  margin: 8px 0;
+  min-width: 1px;
+}
+
+menu menuitem, .menu menuitem, .context-menu menuitem,
+menubar > menuitem menu menuitem, .menubar > menuitem menu menuitem,
+popover modelbutton, modelbutton.flat, .menuitem.button.flat {
+  min-height: 28px;
+  padding: 4px 16px;
+  margin: 0;
+  border-radius: ${r_s}px;
+}
+
+popover.emoji-picker .emoji {
+  min-height: 32px;
+  border-radius: ${r_s}px;
+}
+
+menu menuitem:hover, menu menuitem:selected,
+.menu menuitem:hover, .menu menuitem:selected,
+popover modelbutton:hover {
+  background-color: ${bg_component_hover};
+}
+
+/* libcosmic `menu_tree.rs`: a checked item shows `object-select-symbolic` at
+ * 16px, checks and radios alike, then `space_xxs` to the text. A popover's
+ * `GtkModelButton` puts the mark after the text, where CSS cannot move it, so
+ * only the menu gets the gap. The themes fill a checked check or radio with
+ * a `background-image`, which would hide the mark behind a solid block. */
+menu menuitem check, menu menuitem radio,
+popover modelbutton check, popover modelbutton radio {
+  min-width: 16px;
+  min-height: 16px;
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+menu menuitem check:checked, menu menuitem radio:checked,
+popover modelbutton check:checked, popover modelbutton radio:checked {
+  color: ${active_icon};
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+}
+
+menu menuitem:disabled check, menu menuitem:disabled radio,
+popover modelbutton:disabled check, popover modelbutton:disabled radio {
+  color: ${bg_on_disabled};
+}
+
+menuitem check:dir(ltr), menuitem radio:dir(ltr) {
+  margin-left: 0;
+  margin-right: ${space_xxs}px;
+}
+
+menuitem check:dir(rtl), menuitem radio:dir(rtl) {
+  margin-left: ${space_xxs}px;
+  margin-right: 0;
+}

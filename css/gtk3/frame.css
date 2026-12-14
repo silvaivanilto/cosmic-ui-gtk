@@ -1,0 +1,97 @@
+/* Frames, scroll shadows, toolbars and bars: libcosmic separates regions by
+ * surface colour and spacing, without borders or drop shadows on frames or
+ * bars. */
+
+frame > border, .frame {
+  border: none;
+  border-radius: ${r_s}px;
+}
+
+scrolledwindow undershoot.top, scrolledwindow undershoot.bottom,
+scrolledwindow undershoot.left, scrolledwindow undershoot.right,
+scrolledwindow overshoot.top, scrolledwindow overshoot.bottom,
+scrolledwindow overshoot.left, scrolledwindow overshoot.right {
+  background: none;
+  box-shadow: none;
+}
+
+toolbar, .toolbar, .primary-toolbar,
+toolbar.vertical, .toolbar.vertical,
+.inline-toolbar, .inline-toolbar:backdrop,
+statusbar,
+actionbar > revealer > box, searchbar > revealer > box,
+infobar > revealer > box, .location-bar,
+filechooser .dialog-action-box, filechooser #pathbarbox {
+  border: none;
+  box-shadow: none;
+}
+
+.inline-toolbar, .inline-toolbar:backdrop {
+  border-radius: 0px 0px ${r_s}px ${r_s}px;
+}
+
+.inline-toolbar separator {
+  background-color: transparent;
+  border: none;
+}
+
+/* libcosmic lays a window out as floating containers on the window surface:
+ * a `primary` panel with `radius_s`, `border_padding` from the window's edge
+ * (7px inside a floating window's 1px border, 8px maximized) and 8px between
+ * panels (`app/mod.rs`, `core.rs`, §8.1, §8.2). A classic GTK 3 window stacks
+ * its toolbar and its content straight in the window's box, edge to edge:
+ * they become those panels, in the colour of libcosmic's nav bar panel. */
+window.background > box.vertical > toolbar,
+window.background > box.vertical > scrolledwindow,
+window.background > box.vertical > notebook {
+  background-color: ${sidebar_panel};
+  border-radius: ${r_s}px;
+  margin: 0px ${panel_inset}px ${panel_inset}px ${panel_inset}px;
+}
+
+window.background > box.vertical > toolbar {
+  margin-bottom: 8px;
+}
+
+window.background.maximized > box.vertical > toolbar,
+window.background.maximized > box.vertical > scrolledwindow,
+window.background.maximized > box.vertical > notebook,
+window.background.fullscreen > box.vertical > toolbar,
+window.background.fullscreen > box.vertical > scrolledwindow,
+window.background.fullscreen > box.vertical > notebook {
+  margin: 0px ${panel_inset_maximized}px ${panel_inset_maximized}px ${panel_inset_maximized}px;
+}
+
+window.background.maximized > box.vertical > toolbar,
+window.background.fullscreen > box.vertical > toolbar {
+  margin-bottom: 8px;
+}
+
+/* libcosmic `widget::warning` (`widget/warning.rs`, `warning_container`): the
+ * banner is `warning.base` with `warning.on` text and icons, square corners
+ * and 10px around its content. libcosmic's only button there is an icon
+ * button that takes the banner's colour, so the neutral buttons a GtkInfoBar
+ * carries do too. */
+infobar.warning > revealer > box {
+  background-color: ${warning};
+  color: ${warning_on};
+  border-radius: 0px;
+  padding: 10px;
+}
+
+infobar.warning > revealer > box label {
+  color: ${warning_on};
+}
+
+infobar.warning > revealer > box button:not(.suggested-action):not(.destructive-action),
+infobar.warning > revealer > box button:not(.suggested-action):not(.destructive-action) label,
+infobar.warning > revealer > box button:not(.suggested-action):not(.destructive-action) image {
+  color: ${warning_on};
+}
+
+/* libcosmic's toolbar buttons are symbolic icons (`button::icon`, §10.3): a
+ * toolbar asks for the symbolic version of every icon, and keeps the full
+ * colour one only where no theme has a symbolic. */
+toolbar, .toolbar, .inline-toolbar {
+  -gtk-icon-style: symbolic;
+}

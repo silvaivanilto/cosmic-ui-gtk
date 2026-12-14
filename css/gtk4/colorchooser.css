@@ -1,0 +1,7 @@
+/* Colour swatches of the colour chooser. */
+
+colorswatch, colorswatch > overlay,
+shortcut, shortcut-label, .keycap,
+window.about .main-page .app-version, dialog.about .main-page .app-version {
+  border-radius: ${r_xs}px;
+}

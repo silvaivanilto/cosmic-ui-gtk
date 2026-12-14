@@ -1,0 +1,66 @@
+/* Sidebar rows, libcosmic navigation bar: no outer border on the bar. */
+
+/* libcosmic `nav_bar` (`widget/nav_bar.rs`): `space_xxs` around the list and
+ * between its items, items 32px tall with `space_s` at the sides and
+ * `space_xxs` between icon and label. The file chooser's places sidebar, whose
+ * list has no `.navigation-sidebar` in GTK 3, pads its revealer and icon
+ * instead of the row. */
+.navigation-sidebar, placessidebar list {
+  padding: ${space_xxs}px ${space_xxs}px 0 ${space_xxs}px;
+}
+
+.navigation-sidebar > row {
+  margin: 0 0 ${space_xxs}px 0;
+  padding: 0 ${space_s}px;
+}
+
+placessidebar .navigation-sidebar > row, placessidebar list > row {
+  margin: 0 0 ${space_xxs}px 0;
+  padding: 0;
+}
+
+placessidebar row > revealer {
+  padding: 0 ${space_s}px;
+}
+
+placessidebar row image.sidebar-icon:dir(ltr) {
+  padding-right: ${space_xxs}px;
+}
+
+placessidebar row image.sidebar-icon:dir(rtl) {
+  padding-left: ${space_xxs}px;
+}
+
+.sidebar:not(separator), stacksidebar.sidebar list, assistant .sidebar {
+  border: none;
+}
+
+.sidebar row, placessidebar row, stacksidebar row {
+  border-radius: ${r_m}px;
+  min-height: 32px;
+}
+
+.sidebar row:hover, placessidebar row:hover, stacksidebar row:hover {
+  background-color: ${nav_hover};
+  color: ${active_icon};
+}
+
+.sidebar row:selected, placessidebar row:selected, stacksidebar row:selected,
+placessidebar row:selected:backdrop {
+  background-color: ${nav_active};
+  color: ${active_icon};
+  font-weight: 600;
+}
+
+.sidebar row:selected:hover, placessidebar row:selected:hover,
+stacksidebar row:selected:hover {
+  background-color: ${nav_hover};
+  color: ${active_icon};
+}
+
+.sidebar row:active, placessidebar row:active, stacksidebar row:active,
+.sidebar row:selected:active, placessidebar row:selected:active,
+stacksidebar row:selected:active {
+  background-color: ${nav_pressed};
+  color: ${active_icon};
+}

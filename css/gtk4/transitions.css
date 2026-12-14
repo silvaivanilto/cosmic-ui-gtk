@@ -1,0 +1,23 @@
+/* libcosmic changes colours on hover, press and selection at once: no widget
+ * style animates them (`theme/style`), and the focus ring appears without
+ * moving. libadwaita fades those colours and slides the focus ring in over
+ * 200ms, which reads as an animation COSMIC does not have. These are the nodes
+ * libadwaita gives such a transition. Left alone: the switch, which libcosmic
+ * animates too (200ms); the expander arrow; the fade when the window loses
+ * focus; the bottom sheet. The window controls are in headerbar.css, which
+ * applies without a COSMIC theme too. */
+button, splitbutton, splitbutton > separator,
+toggle-group > toggle, toggle-group > separator, toggle,
+notebook > header > tabs > tab, notebook > header > tabs > arrow,
+tabbar tab, tabbar tabbox > tabboxchild, tabbar tabbox > separator,
+tabthumbnail, tabthumbnail button > image,
+row, entry, spinbutton, checkbutton, check, radio, link,
+scale > trough, scale > trough > fill, scale > trough > highlight,
+scale > trough > slider,
+progressbar > trough, progressbar > trough > progress,
+scrollbar > range > trough, scrollbar > range > trough > slider,
+calendar > grid > label, colorswatch, flowbox > flowboxchild, gridview > child,
+columnview, treeview.view, iconview, expander-widget > box > title,
+shortcut, shortcut-label, plane, .card {
+  transition: none;
+}

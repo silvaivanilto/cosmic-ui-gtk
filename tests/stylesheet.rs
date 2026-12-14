@@ -5,31 +5,29 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use cosmic_gtk_appearance::cosmic::{self, Decorations, Glass, Padding, Rgba};
-use cosmic_gtk_appearance::style;
+use cosmic_ui_gtk::cosmic::{self, Decorations, Glass, Radii};
+use cosmic_ui_gtk::style;
 
 const SKIPPED: i32 = 77;
 
-fn decorations() -> Decorations {
-    Decorations {
-        active_icon: Rgba::parse("#63D0DFFF").unwrap(),
-        hover: Rgba::parse("#63636333").unwrap(),
-        pressed: Rgba::parse("#16161680").unwrap(),
-        radius: 8.0,
-        gap: 8,
-        header: Padding {
-            top: 7,
-            right: 7,
-            bottom: 8,
-            left: 7,
-        },
-        header_maximized: Padding {
-            top: 8,
-            right: 8,
-            bottom: 8,
-            left: 8,
-        },
-    }
+fn themes() -> Vec<(&'static str, Option<Decorations>)> {
+    let mut high_contrast = Decorations::default_dark();
+    high_contrast.is_high_contrast = true;
+    let mut square = Decorations::default_dark();
+    square.radii = Radii {
+        xs: 2.0,
+        s: 2.0,
+        m: 2.0,
+        l: 2.0,
+        xl: 2.0,
+    };
+    vec![
+        ("no-theme", None),
+        ("cosmic-dark", Some(Decorations::default_dark())),
+        ("cosmic-light", Some(Decorations::default_light())),
+        ("cosmic-hc", Some(high_contrast)),
+        ("cosmic-square", Some(square)),
+    ]
 }
 
 fn glasses() -> Vec<(&'static str, Glass)> {
@@ -63,11 +61,22 @@ fn sheets(toolkit: &str) -> Vec<(String, String)> {
         glass_settings.push((format!("{name}-{at}"), Some(glass)));
     }
     for (glass_name, glass) in &glass_settings {
-        for (theme_name, theme) in [("no-theme", None), ("cosmic-theme", Some(decorations()))] {
+        for (theme_name, theme) in themes() {
+            let overrides = theme
+                .as_ref()
+                .map(style::palette_overrides)
+                .unwrap_or_default();
             let body = match toolkit {
-                "gtk3" => style::gtk3(glass.as_ref(), theme.as_ref()),
+                "gtk3" => {
+                    let lo = theme
+                        .as_ref()
+                        .map(style::libreoffice_toolbar)
+                        .unwrap_or_default();
+                    format!("{overrides}{}{lo}", style::gtk3(glass.as_ref(), theme.as_ref()))
+                }
                 _ => {
-                    let mut both = style::gtk4(glass.as_ref(), theme.as_ref(), false);
+                    let mut both = overrides;
+                    both.push_str(&style::gtk4(glass.as_ref(), theme.as_ref(), false));
                     both.push_str(&style::gtk4(glass.as_ref(), theme.as_ref(), true));
                     both
                 }

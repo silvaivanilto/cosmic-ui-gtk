@@ -1,0 +1,63 @@
+/* Spin buttons, horizontal and vertical: the field is an entry, the + and -
+ * buttons are flat icon buttons. */
+
+spinbutton > text {
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+spinbutton > button.up,
+spinbutton > button.down,
+spinbutton.vertical > button.up,
+spinbutton.vertical > button.down,
+.osd spinbutton > button.up,
+.osd spinbutton > button.down,
+row.spin spinbutton > button.up,
+row.spin spinbutton > button.down {
+  background-color: transparent;
+  border: none;
+  border-radius: ${r_xl}px;
+}
+
+spinbutton > button.up:hover,
+spinbutton > button.down:hover,
+spinbutton.vertical > button.up:hover,
+spinbutton.vertical > button.down:hover,
+.osd spinbutton > button.up:hover,
+.osd spinbutton > button.down:hover,
+row.spin spinbutton > button.up:hover,
+row.spin spinbutton > button.down:hover {
+  background-color: ${hover};
+}
+
+spinbutton > button.up:active,
+spinbutton > button.down:active,
+spinbutton.vertical > button.up:active,
+spinbutton.vertical > button.down:active,
+.osd spinbutton > button.up:active,
+.osd spinbutton > button.down:active,
+row.spin spinbutton > button.up:active,
+row.spin spinbutton > button.down:active {
+  background-color: ${pressed};
+}
+
+spinbutton > button.up:disabled,
+spinbutton > button.down:disabled,
+spinbutton.vertical > button.up:disabled,
+spinbutton.vertical > button.down:disabled,
+.osd spinbutton > button.up:disabled,
+.osd spinbutton > button.down:disabled,
+row.spin spinbutton > button.up:disabled,
+row.spin spinbutton > button.down:disabled {
+  background-color: transparent;
+}
+
+row.spin spinbutton, row.spin spinbutton:hover,
+row.spin spinbutton:focus-within, row.spin spinbutton:disabled {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}

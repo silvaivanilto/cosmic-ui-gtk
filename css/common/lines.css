@@ -1,0 +1,21 @@
+/* The lines the toolkit's own theme draws where libcosmic also draws a
+ * divider: between list rows, inside tables and column views, and inside
+ * popups (`Container::divider`, `Component::divider`). Chrome bars, frames,
+ * sidebars, scrollbars, calendars and notebook headers stay borderless like
+ * libcosmic. */
+
+list > row, listview > row, listview > row.separator,
+list.boxed-list > row.expander row.header,
+list.content > row.expander row.header,
+columnview.view, treeview.view,
+columnview.column-separators > listview > row > cell,
+.rich-list > header, .boxed-list > row,
+window.dialog.print page-thumbnail {
+  border-color: ${bg_divider};
+}
+
+dropdown popover .dropdown-searchbar, combobox popover .dropdown-searchbar,
+.emoji-searchbar, .emoji-toolbar,
+menu > arrow, .menu > arrow, .context-menu > arrow {
+  border-color: ${bg_component_divider};
+}

@@ -1,0 +1,53 @@
+/* Frames, scroll shadows and bars: libcosmic separates regions by surface
+ * colour and spacing, without borders or inset shadows on frames or bars. */
+
+frame, frame > border, .frame {
+  border: none;
+  border-radius: ${r_s}px;
+}
+
+.inline-toolbar,
+actionbar > revealer > box, searchbar > revealer > box,
+infobar > revealer > box {
+  border: none;
+  box-shadow: none;
+}
+
+.inline-toolbar {
+  border-radius: ${r_s}px;
+}
+
+undershoot.top, undershoot.bottom, undershoot.left, undershoot.right,
+overshoot.top, overshoot.bottom, overshoot.left, overshoot.right {
+  background: none;
+  box-shadow: none;
+}
+
+/* libcosmic `widget::warning` (`widget/warning.rs`, `warning_container`): the
+ * banner is `warning.base` with `warning.on` text and icons, square corners
+ * and 10px around its content. libcosmic's only button there is an icon
+ * button that takes the banner's colour, so the neutral buttons a GtkInfoBar
+ * carries do too. */
+infobar.warning > revealer > box {
+  background-color: ${warning};
+  color: ${warning_on};
+  border-radius: 0px;
+  padding: 10px;
+}
+
+infobar.warning > revealer > box label {
+  color: ${warning_on};
+}
+
+infobar.warning > revealer > box button:not(.suggested-action):not(.destructive-action),
+infobar.warning > revealer > box button:not(.suggested-action):not(.destructive-action) label,
+infobar.warning > revealer > box button:not(.suggested-action):not(.destructive-action) image {
+  color: ${warning_on};
+}
+
+/* libcosmic's toolbar buttons are symbolic icons (`button::icon`, §10.3): a
+ * toolbar asks for the symbolic version of every icon, and keeps the full
+ * colour one only where no theme has a symbolic. */
+.toolbar, toolbar {
+  -gtk-icon-style: symbolic;
+}

@@ -1,0 +1,59 @@
+/* Separators and pane handles: lines in the divider colour. */
+
+separator:not(.spacer), paned > separator {
+  background-color: ${bg_divider};
+}
+
+/* libadwaita outlines a pane handle with inset lines in `currentColor`; the
+ * handle's only line is ours. */
+paned > separator {
+  box-shadow: none;
+}
+
+paned.horizontal > separator.wide {
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, ${bg_divider}, ${bg_divider});
+  background-size: 1px 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+paned.vertical > separator.wide {
+  background-color: transparent;
+  background-image: linear-gradient(to right, ${bg_divider}, ${bg_divider});
+  background-size: 100% 1px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* libcosmic `pane_grid` (`theme/style/iced.rs`): the split under the pointer
+ * is a 2px line in `accent.hover`, the one being dragged 2px in
+ * `accent.base`. A thin handle is 1px wide, so only its colour changes. */
+paned > separator:hover {
+  background-color: ${accent_state_hover};
+}
+
+paned > separator:active {
+  background-color: ${accent};
+}
+
+paned > separator.wide:hover {
+  background-color: transparent;
+  background-image: linear-gradient(${accent_state_hover}, ${accent_state_hover});
+}
+
+paned > separator.wide:active {
+  background-color: transparent;
+  background-image: linear-gradient(${accent}, ${accent});
+}
+
+/* The 2px line starts 2px into the 5px handle, on whole pixels. */
+paned.horizontal > separator.wide:hover, paned.horizontal > separator.wide:active {
+  background-size: 2px 100%;
+  background-position: 2px center;
+}
+
+paned.vertical > separator.wide:hover, paned.vertical > separator.wide:active {
+  background-size: 100% 2px;
+  background-position: center 2px;
+}

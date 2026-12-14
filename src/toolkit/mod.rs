@@ -4,12 +4,14 @@
 mod gtk3;
 mod gtk4;
 
-use std::ffi::{c_int, c_void, CStr};
+use std::ffi::{c_int, c_uint, c_void, CStr};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
+use std::sync::OnceLock;
 
 use crate::cosmic::{Decorations, Glass};
-use crate::ffi::{resolve, GType, Library};
-use crate::gtk::Gtk;
+use crate::ffi::{resolve, GBoolean, GType, Library};
+use crate::gtk::{Gtk, KEEP_EMISSION_HOOK};
 use crate::log;
 use crate::style;
 
@@ -21,15 +23,108 @@ const HEADERBAR_NODE: &CStr = c"headerbar";
 const SEPARATOR_NODE: &CStr = c"separator";
 const MAX_WALK_DEPTH: u32 = 12;
 
-pub const SONAMES: [&CStr; 2] = [c"libgtk-4.so.1", c"libgtk-3.so.0"];
+struct ShowHook<F: Copy> {
+    widget_type: GType,
+    apply: F,
+    value_get_object: extern "C" fn(*const c_void) -> *mut c_void,
+    is_a: extern "C" fn(*mut c_void, GType) -> GBoolean,
+}
 
-pub enum Toolkit {
+unsafe fn run_show_hook<F: Copy>(
+    slot: &OnceLock<ShowHook<F>>,
+    parameter_count: c_uint,
+    parameters: *const c_void,
+    act: impl FnOnce(F, *mut c_void),
+) {
+    let Some(hook) = slot.get() else {
+        return;
+    };
+    if parameter_count < 1 {
+        return;
+    }
+    let instance = (hook.value_get_object)(parameters);
+    if instance.is_null() || (hook.is_a)(instance, hook.widget_type) == 0 {
+        return;
+    }
+    act(hook.apply, instance);
+}
+
+unsafe fn register_show_hook<F: Copy>(
+    slot: &OnceLock<ShowHook<F>>,
+    gtk: &Gtk,
+    widget_type: GType,
+    apply: F,
+    callback: crate::gtk::EmissionHook,
+    message: &str,
+) {
+    if gtk.show_signal == 0 {
+        return;
+    }
+    let first = slot
+        .set(ShowHook {
+            widget_type,
+            apply,
+            value_get_object: gtk.value_get_object,
+            is_a: gtk.type_check_instance_is_a,
+        })
+        .is_ok();
+    if !first {
+        return;
+    }
+    (gtk.signal_add_emission_hook)(gtk.show_signal, 0, callback, ptr::null_mut(), ptr::null());
+    log!("{message}");
+}
+
+static POPOVER_ARROWS: OnceLock<ShowHook<extern "C" fn(*mut c_void, GBoolean)>> = OnceLock::new();
+
+/// COSMIC popups have no tail. GTK 4 draws the tail as part of the popover's
+/// own outline, so no stylesheet can take it away: the popover has to be told.
+extern "C" fn drop_popover_arrow(
+    _hint: *mut c_void,
+    parameter_count: c_uint,
+    parameters: *const c_void,
+    _data: *mut c_void,
+) -> GBoolean {
+    let _ = catch_unwind(AssertUnwindSafe(|| unsafe {
+        run_show_hook(&POPOVER_ARROWS, parameter_count, parameters, |set_has_arrow, instance| {
+            set_has_arrow(instance, 0);
+        });
+    }));
+    KEEP_EMISSION_HOOK
+}
+
+static TOOLBAR_ICONS: OnceLock<ShowHook<extern "C" fn(*mut c_void, c_int)>> = OnceLock::new();
+
+/// `GTK_ICON_SIZE_SMALL_TOOLBAR`: 16px.
+const SMALL_TOOLBAR: c_int = 2;
+
+/// libcosmic's toolbar buttons are `button::icon` with a 16px icon (§10.3).
+/// A GTK 3 toolbar asks for 24px icons, and no stylesheet can change that:
+/// a scalable COSMIC icon then fills 24px next to a fixed 24px icon drawn 16px
+/// inside its canvas. Every toolbar is told to use 16px icons.
+extern "C" fn shrink_toolbar_icons(
+    _hint: *mut c_void,
+    parameter_count: c_uint,
+    parameters: *const c_void,
+    _data: *mut c_void,
+) -> GBoolean {
+    let _ = catch_unwind(AssertUnwindSafe(|| unsafe {
+        run_show_hook(&TOOLBAR_ICONS, parameter_count, parameters, |set_icon_size, instance| {
+            set_icon_size(instance, SMALL_TOOLBAR);
+        });
+    }));
+    KEEP_EMISSION_HOOK
+}
+
+pub(crate) const SONAMES: [&CStr; 2] = [c"libgtk-4.so.1", c"libgtk-3.so.0"];
+
+pub(crate) enum Toolkit {
     Gtk3(gtk3::Symbols),
     Gtk4(gtk4::Symbols),
 }
 
 impl Toolkit {
-    pub unsafe fn load(library: &Library, soname: &CStr) -> Option<Self> {
+    pub(crate) unsafe fn load(library: &Library, soname: &CStr) -> Option<Self> {
         if soname == SONAMES[0] {
             gtk4::Symbols::load(library).map(Toolkit::Gtk4)
         } else {
@@ -37,42 +132,46 @@ impl Toolkit {
         }
     }
 
-    pub fn name(&self) -> &'static str {
+    pub(crate) fn name(&self) -> &'static str {
         match self {
             Toolkit::Gtk3(_) => "GTK3",
             Toolkit::Gtk4(_) => "GTK4",
         }
     }
 
-    pub fn config_dir(&self) -> &'static str {
+    pub(crate) fn is_gtk3(&self) -> bool {
+        matches!(self, Toolkit::Gtk3(_))
+    }
+
+    pub(crate) fn config_dir(&self) -> &'static str {
         match self {
             Toolkit::Gtk3(_) => "gtk-3.0",
             Toolkit::Gtk4(_) => "gtk-4.0",
         }
     }
 
-    pub unsafe fn is_decorated_toplevel(&self, window: *mut c_void) -> bool {
+    pub(crate) unsafe fn is_decorated_toplevel(&self, window: *mut c_void) -> bool {
         match self {
             Toolkit::Gtk3(s) => (s.window_get_window_type)(window) == TOPLEVEL_WINDOW,
             Toolkit::Gtk4(_) => true,
         }
     }
 
-    pub unsafe fn surface_of(&self, window: *mut c_void) -> *mut c_void {
+    pub(crate) unsafe fn surface_of(&self, window: *mut c_void) -> *mut c_void {
         match self {
             Toolkit::Gtk3(s) => (s.widget_get_window)(window),
             Toolkit::Gtk4(s) => (s.native_get_surface)(window),
         }
     }
 
-    pub unsafe fn display_of(&self, surface: *mut c_void) -> *mut c_void {
+    pub(crate) unsafe fn display_of(&self, surface: *mut c_void) -> *mut c_void {
         match self {
             Toolkit::Gtk3(s) => (s.window_get_display)(surface),
             Toolkit::Gtk4(s) => (s.surface_get_display)(surface),
         }
     }
 
-    pub unsafe fn load_stylesheet(&self, provider: *mut c_void, css: &CStr) {
+    pub(crate) unsafe fn load_stylesheet(&self, provider: *mut c_void, css: &CStr) {
         match self {
             Toolkit::Gtk3(s) => {
                 (s.css_provider_load_from_data)(provider, css.as_ptr(), -1, ptr::null_mut());
@@ -81,7 +180,7 @@ impl Toolkit {
         }
     }
 
-    pub unsafe fn add_stylesheet(
+    pub(crate) unsafe fn add_stylesheet(
         &self,
         gtk: &Gtk,
         surface: *mut c_void,
@@ -109,33 +208,74 @@ impl Toolkit {
         provider
     }
 
-    pub fn stylesheet(&self, glass: Option<&Glass>, decorations: Option<&Decorations>) -> String {
+    pub(crate) fn stylesheet(
+        &self,
+        glass: Option<&Glass>,
+        decorations: Option<&Decorations>,
+    ) -> String {
         match self {
             Toolkit::Gtk3(_) => style::gtk3(glass, decorations),
             Toolkit::Gtk4(s) => style::gtk4(glass, decorations, s.gtk_owns_blur),
         }
     }
 
-    pub fn gtk_owns_blur(&self) -> bool {
+    pub(crate) fn gtk_owns_blur(&self) -> bool {
         match self {
             Toolkit::Gtk3(_) => false,
             Toolkit::Gtk4(s) => s.gtk_owns_blur,
         }
     }
 
-    pub fn fallback_palette(&self) -> &'static str {
+    pub(crate) fn fallback_palette(&self) -> &'static str {
         match self {
             Toolkit::Gtk3(_) => style::GTK3_FALLBACK_PALETTE,
             Toolkit::Gtk4(_) => "",
         }
     }
 
-    pub unsafe fn mark_sidebar_titlebars(&self, gtk: &Gtk, window: *mut c_void) {
+    pub(crate) unsafe fn drop_popover_arrows(&self, gtk: &Gtk) {
+        let Toolkit::Gtk4(symbols) = self else {
+            return;
+        };
+        register_show_hook(
+            &POPOVER_ARROWS,
+            gtk,
+            symbols.popover_type,
+            symbols.popover_set_has_arrow,
+            drop_popover_arrow,
+            "popovers open without an arrow",
+        );
+    }
+
+    pub(crate) unsafe fn shrink_toolbar_icons(&self, gtk: &Gtk) {
+        let Toolkit::Gtk3(symbols) = self else {
+            return;
+        };
+        register_show_hook(
+            &TOOLBAR_ICONS,
+            gtk,
+            symbols.toolbar_type,
+            symbols.toolbar_set_icon_size,
+            shrink_toolbar_icons,
+            "toolbars use 16px icons",
+        );
+    }
+
+    /// The toolbars a window already holds when it maps, shown before the
+    /// emission hook was in place.
+    pub(crate) unsafe fn shrink_toolbars_in(&self, gtk: &Gtk, window: *mut c_void) {
+        let Toolkit::Gtk3(symbols) = self else {
+            return;
+        };
+        shrink_toolbars_below(symbols, gtk, window, 0);
+    }
+
+    pub(crate) unsafe fn mark_sidebar_titlebars(&self, gtk: &Gtk, window: *mut c_void) {
         let Toolkit::Gtk3(symbols) = self else {
             return;
         };
         let titlebar = (symbols.window_get_titlebar)(window);
-        mark_beside_sidebars(symbols, gtk, window, titlebar, 0);
+        mark_beside_sidebar(symbols, gtk, window, titlebar, 0);
     }
 }
 
@@ -173,7 +313,25 @@ unsafe fn children(symbols: &gtk3::Symbols, gtk: &Gtk, widget: *mut c_void) -> V
     found
 }
 
-unsafe fn mark_beside_sidebars(
+unsafe fn shrink_toolbars_below(
+    symbols: &gtk3::Symbols,
+    gtk: &Gtk,
+    widget: *mut c_void,
+    depth: u32,
+) {
+    if depth > MAX_WALK_DEPTH {
+        return;
+    }
+    if gtk.is_a(widget, symbols.toolbar_type) {
+        (symbols.toolbar_set_icon_size)(widget, SMALL_TOOLBAR);
+        return;
+    }
+    for child in children(symbols, gtk, widget) {
+        shrink_toolbars_below(symbols, gtk, child, depth + 1);
+    }
+}
+
+unsafe fn mark_beside_sidebar(
     symbols: &gtk3::Symbols,
     gtk: &Gtk,
     widget: *mut c_void,
@@ -209,19 +367,19 @@ unsafe fn mark_beside_sidebars(
         }
     }
     for child in kids {
-        mark_beside_sidebars(symbols, gtk, child, titlebar, depth + 1);
+        mark_beside_sidebar(symbols, gtk, child, titlebar, depth + 1);
     }
 }
 
-pub struct Wayland {
+pub(crate) struct Wayland {
     surface_get_type: extern "C" fn() -> GType,
     surface_get_wl_surface: extern "C" fn(*mut c_void) -> *mut c_void,
-    pub display_get_wl_display: extern "C" fn(*mut c_void) -> *mut c_void,
-    pub display_get_wl_compositor: extern "C" fn(*mut c_void) -> *mut c_void,
+    pub(crate) display_get_wl_display: extern "C" fn(*mut c_void) -> *mut c_void,
+    pub(crate) display_get_wl_compositor: extern "C" fn(*mut c_void) -> *mut c_void,
 }
 
 impl Wayland {
-    pub unsafe fn load(library: &Library, toolkit: &Toolkit) -> Option<Self> {
+    pub(crate) unsafe fn load(library: &Library, toolkit: &Toolkit) -> Option<Self> {
         let (get_type, get_wl_surface) = match toolkit {
             Toolkit::Gtk3(_) => (
                 c"gdk_wayland_window_get_type",
@@ -240,7 +398,7 @@ impl Wayland {
         })
     }
 
-    pub unsafe fn wl_surface_of(&self, gtk: &Gtk, surface: *mut c_void) -> *mut c_void {
+    pub(crate) unsafe fn wl_surface_of(&self, gtk: &Gtk, surface: *mut c_void) -> *mut c_void {
         if (gtk.type_check_instance_is_a)(surface, (self.surface_get_type)()) == 0 {
             return ptr::null_mut();
         }

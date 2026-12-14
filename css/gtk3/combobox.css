@@ -1,0 +1,128 @@
+/* Combo boxes with an entry, which libcosmic draws as a text input, and the
+ * popup list of combos and dropdowns. */
+
+combobox, combobox > box.linked, box#combobox, box#combobox.linked {
+  border: none;
+  background-color: transparent;
+}
+
+combobox button.combo, box#combobox button.combo {
+  border-radius: ${r_s}px;
+  -gtk-outline-radius: ${r_s}px;
+  background-color: ${small_widget};
+  border: 2px solid ${bg_component_divider};
+}
+
+combobox button.combo:hover, box#combobox button.combo:hover {
+  background-color: ${small_widget};
+  border-color: ${accent};
+}
+
+combobox button.combo:focus, combobox button.combo:checked,
+combobox button.combo:checked:hover, combobox button.combo:active,
+box#combobox button.combo:focus, box#combobox button.combo:checked,
+box#combobox button.combo:checked:hover, box#combobox button.combo:active {
+  background-color: ${small_widget};
+  border-color: ${accent};
+}
+
+combobox button.combo:disabled, box#combobox button.combo:disabled {
+  background-color: ${small_widget};
+  border-color: ${bg_component_divider};
+}
+
+combobox > box.linked > entry:not(:only-child),
+combobox > .linked > entry:not(:only-child),
+box#combobox > entry:not(:only-child) {
+  border-right-width: 0px;
+  border-top-right-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+combobox > box.linked > entry:focus,
+combobox > .linked > entry:focus,
+box#combobox > entry:focus {
+  border-color: ${accent};
+  border-right-width: 0px;
+  outline: none;
+}
+
+combobox > box.linked > entry + button.combo,
+combobox > box.linked > entry + button.combo:hover,
+combobox > box.linked > entry + button.combo:focus,
+combobox > box.linked > entry + button.combo:checked,
+combobox > box.linked > entry + button.combo:checked:hover,
+combobox > box.linked > entry + button.combo:active,
+combobox > box.linked > entry + button.combo:disabled,
+combobox > .linked > entry + button.combo,
+combobox > .linked > entry + button.combo:hover,
+combobox > .linked > entry + button.combo:focus,
+combobox > .linked > entry + button.combo:checked,
+combobox > .linked > entry + button.combo:checked:hover,
+combobox > .linked > entry + button.combo:active,
+combobox > .linked > entry + button.combo:disabled,
+box#combobox > entry:not(:only-child) + button.combo,
+box#combobox > entry:not(:only-child) + button.combo:hover,
+box#combobox > entry:not(:only-child) + button.combo:focus,
+box#combobox > entry:not(:only-child) + button.combo:checked,
+box#combobox > entry:not(:only-child) + button.combo:checked:hover,
+box#combobox > entry:not(:only-child) + button.combo:active,
+box#combobox > entry:not(:only-child) + button.combo:disabled {
+  border-left-width: 0px;
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+}
+
+combobox > box.linked > entry + button.combo:hover,
+combobox > box.linked > entry + button.combo:focus,
+combobox > box.linked > entry + button.combo:checked,
+combobox > box.linked > entry + button.combo:checked:hover,
+combobox > box.linked > entry + button.combo:active,
+combobox > .linked > entry + button.combo:hover,
+combobox > .linked > entry + button.combo:focus,
+combobox > .linked > entry + button.combo:checked,
+combobox > .linked > entry + button.combo:checked:hover,
+combobox > .linked > entry + button.combo:active,
+box#combobox > entry:not(:only-child) + button.combo:hover,
+box#combobox > entry:not(:only-child) + button.combo:focus,
+box#combobox > entry:not(:only-child) + button.combo:checked,
+box#combobox > entry:not(:only-child) + button.combo:checked:hover,
+box#combobox > entry:not(:only-child) + button.combo:active {
+  border-color: ${bg_component_divider};
+}
+
+combobox > box.linked > entry:hover + button.combo,
+combobox > box.linked > entry:hover + button.combo:hover,
+combobox > box.linked > entry:hover + button.combo:checked,
+combobox > box.linked > entry:hover + button.combo:active,
+combobox > box.linked > entry:focus + button.combo,
+combobox > box.linked > entry:focus + button.combo:hover,
+combobox > box.linked > entry:focus + button.combo:focus,
+combobox > box.linked > entry:focus + button.combo:checked,
+combobox > box.linked > entry:focus + button.combo:checked:hover,
+combobox > box.linked > entry:focus + button.combo:active,
+combobox > .linked > entry:hover + button.combo,
+combobox > .linked > entry:hover + button.combo:hover,
+combobox > .linked > entry:hover + button.combo:checked,
+combobox > .linked > entry:hover + button.combo:active,
+combobox > .linked > entry:focus + button.combo,
+combobox > .linked > entry:focus + button.combo:hover,
+combobox > .linked > entry:focus + button.combo:focus,
+combobox > .linked > entry:focus + button.combo:checked,
+combobox > .linked > entry:focus + button.combo:checked:hover,
+combobox > .linked > entry:focus + button.combo:active,
+box#combobox > entry:hover + button.combo,
+box#combobox > entry:hover + button.combo:hover,
+box#combobox > entry:hover + button.combo:checked,
+box#combobox > entry:hover + button.combo:active,
+box#combobox > entry:focus + button.combo,
+box#combobox > entry:focus + button.combo:hover,
+box#combobox > entry:focus + button.combo:focus,
+box#combobox > entry:focus + button.combo:checked,
+box#combobox > entry:focus + button.combo:checked:hover,
+box#combobox > entry:focus + button.combo:active {
+  border-color: ${accent};
+  border-left-width: 0px;
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+}

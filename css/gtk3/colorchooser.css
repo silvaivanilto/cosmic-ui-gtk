@@ -1,0 +1,5 @@
+/* Colour swatches of the colour chooser. */
+
+colorswatch, colorswatch overlay, .keycap {
+  border-radius: ${r_xs}px;
+}

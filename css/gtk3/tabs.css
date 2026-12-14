@@ -1,0 +1,250 @@
+/* Every kind of tab, drawn the way libcosmic draws a tab bar
+ * (`segmented_button.rs`): no background at rest, `neutral_5` under the pointer
+ * and pressed, the open tab semibold with a 4px hint facing the content. */
+
+notebook > header {
+  border: none;
+  box-shadow: none;
+}
+
+notebook > header > tabs > tab,
+notebook > header tab.reorderable-page,
+window.background:not(.solid-csd):not(.csd) > notebook > header tab,
+stackswitcher > button,
+stackswitcher > button.flat,
+stackswitcher.linked > button,
+stackswitcher.linked > button.flat,
+headerbar stackswitcher > button,
+headerbar stackswitcher > button.flat,
+viewswitcher button,
+viewswitcher button.flat,
+headerbar viewswitcher button,
+headerbar viewswitcher button.flat,
+tabbar tab,
+dnd tab {
+  background-color: transparent;
+  background-image: none;
+  background-position: bottom center;
+  border: none;
+  box-shadow: ${hc_outline};
+  border-radius: ${r_s}px ${r_s}px 0px 0px;
+  -gtk-outline-radius: ${r_s}px ${r_s}px 0px 0px;
+  color: ${bg_component_on};
+  font-weight: normal;
+}
+
+stackswitcher.linked:not(.vertical) > button:first-child:not(:last-child),
+stackswitcher.linked:not(.vertical) > button:last-child:not(:first-child),
+stackswitcher.linked:not(.vertical) > button:not(:first-child):not(:last-child) {
+  border-radius: ${r_s}px ${r_s}px 0px 0px;
+  -gtk-outline-radius: ${r_s}px ${r_s}px 0px 0px;
+}
+
+headerbar viewswitcher button > stack > box {
+  border-radius: ${r_s}px;
+}
+
+notebook > header > tabs > tab:hover:not(:checked),
+notebook > header tab.reorderable-page:hover:not(:checked),
+window.background:not(.solid-csd):not(.csd) > notebook > header tab:hover:not(:checked),
+stackswitcher > button:hover:not(:checked),
+stackswitcher > button.flat:hover:not(:checked),
+stackswitcher.linked > button:hover:not(:checked),
+stackswitcher.linked > button.flat:hover:not(:checked),
+headerbar stackswitcher > button:hover:not(:checked),
+headerbar stackswitcher > button.flat:hover:not(:checked),
+viewswitcher button:hover:not(:checked),
+viewswitcher button.flat:hover:not(:checked),
+headerbar viewswitcher button:hover:not(:checked),
+headerbar viewswitcher button.flat:hover:not(:checked),
+tabbar tab:hover:not(:checked) {
+  background-color: ${nav_hover};
+  color: ${active_icon};
+}
+
+notebook > header > tabs > tab:active,
+notebook > header tab.reorderable-page:active,
+window.background:not(.solid-csd):not(.csd) > notebook > header tab:active,
+stackswitcher > button:active,
+stackswitcher > button.flat:active,
+stackswitcher.linked > button:active,
+stackswitcher.linked > button.flat:active,
+headerbar stackswitcher > button:active,
+headerbar stackswitcher > button.flat:active,
+viewswitcher button:active,
+viewswitcher button.flat:active,
+headerbar viewswitcher button:active,
+headerbar viewswitcher button.flat:active,
+tabbar tab:active {
+  background-color: ${nav_pressed};
+  color: ${active_icon};
+}
+
+notebook > header > tabs > tab:checked,
+notebook > header tab.reorderable-page:checked,
+window.background:not(.solid-csd):not(.csd) > notebook > header tab:checked,
+stackswitcher > button:checked,
+stackswitcher > button.flat:checked,
+stackswitcher.linked > button:checked,
+stackswitcher.linked > button.flat:checked,
+headerbar stackswitcher > button:checked,
+headerbar stackswitcher > button.flat:checked,
+viewswitcher button:checked,
+viewswitcher button.flat:checked,
+headerbar viewswitcher button:checked,
+headerbar viewswitcher button.flat:checked,
+tabbar tab:checked,
+dnd tab {
+  background-color: ${nav_active};
+  background-image: linear-gradient(to right, ${active_icon}, ${active_icon});
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  color: ${active_icon};
+  font-weight: 600;
+}
+
+notebook > header > tabs > tab:checked:hover,
+notebook > header tab.reorderable-page:checked:hover,
+window.background:not(.solid-csd):not(.csd) > notebook > header tab:checked:hover,
+stackswitcher > button:checked:hover,
+stackswitcher > button.flat:checked:hover,
+stackswitcher.linked > button:checked:hover,
+stackswitcher.linked > button.flat:checked:hover,
+headerbar stackswitcher > button:checked:hover,
+headerbar stackswitcher > button.flat:checked:hover,
+viewswitcher button:checked:hover,
+viewswitcher button.flat:checked:hover,
+headerbar viewswitcher button:checked:hover,
+headerbar viewswitcher button.flat:checked:hover,
+tabbar tab:checked:hover {
+  background-color: ${nav_hover};
+}
+
+notebook > header > tabs > tab:checked:active,
+notebook > header tab.reorderable-page:checked:active,
+window.background:not(.solid-csd):not(.csd) > notebook > header tab:checked:active,
+stackswitcher > button:checked:active,
+stackswitcher > button.flat:checked:active,
+stackswitcher.linked > button:checked:active,
+stackswitcher.linked > button.flat:checked:active,
+headerbar stackswitcher > button:checked:active,
+headerbar stackswitcher > button.flat:checked:active,
+viewswitcher button:checked:active,
+viewswitcher button.flat:checked:active,
+headerbar viewswitcher button:checked:active,
+headerbar viewswitcher button.flat:checked:active,
+tabbar tab:checked:active {
+  background-color: ${nav_pressed};
+}
+
+notebook > header > tabs > tab:disabled,
+notebook > header tab.reorderable-page:disabled,
+window.background:not(.solid-csd):not(.csd) > notebook > header tab:disabled,
+stackswitcher > button:disabled,
+stackswitcher > button.flat:disabled,
+stackswitcher.linked > button:disabled,
+stackswitcher.linked > button.flat:disabled,
+headerbar stackswitcher > button:disabled,
+headerbar stackswitcher > button.flat:disabled,
+viewswitcher button:disabled,
+viewswitcher button.flat:disabled,
+headerbar viewswitcher button:disabled,
+headerbar viewswitcher button.flat:disabled,
+tabbar tab:disabled {
+  background-color: transparent;
+  color: ${bg_component_on_disabled};
+}
+
+notebook > header.bottom > tabs > tab {
+  background-position: top center;
+  border-radius: 0px 0px ${r_s}px ${r_s}px;
+}
+
+notebook > header.left > tabs > tab,
+notebook > header.right > tabs > tab {
+  border-radius: ${r_m}px;
+}
+
+notebook > header.left > tabs > tab {
+  background-position: right center;
+}
+
+notebook > header.right > tabs > tab {
+  background-position: left center;
+}
+
+notebook > header.left > tabs > tab:checked,
+notebook > header.right > tabs > tab:checked,
+stackswitcher.vertical > button:checked,
+stackswitcher.vertical > button.flat:checked,
+stackswitcher.linked.vertical > button:checked,
+stackswitcher.linked.vertical > button.flat:checked,
+headerbar stackswitcher.vertical > button:checked,
+headerbar stackswitcher.vertical > button.flat:checked {
+  background-size: 4px 100%;
+}
+
+stackswitcher.vertical > button,
+stackswitcher.vertical > button.flat,
+stackswitcher.linked.vertical > button,
+stackswitcher.linked.vertical > button.flat,
+headerbar stackswitcher.vertical > button,
+headerbar stackswitcher.vertical > button.flat {
+  background-position: right center;
+}
+
+stackswitcher.vertical > button,
+stackswitcher.linked.vertical > button:first-child:not(:last-child),
+stackswitcher.linked.vertical > button:last-child:not(:first-child),
+stackswitcher.linked.vertical > button:not(:first-child):not(:last-child) {
+  border-radius: ${r_m}px;
+  -gtk-outline-radius: ${r_m}px;
+}
+
+notebook > header > tabs > tab button,
+notebook > header > tabs > tab button.flat,
+tabbar tab .tab-close-button,
+tabbar tab .tab-indicator,
+tabbar tab button.image-button,
+dnd tab button.image-button {
+  background-color: transparent;
+  color: inherit;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}
+
+tabbar tab .tab-indicator:hover,
+tabbar tab button.image-button:hover,
+dnd tab button.image-button:hover {
+  background-color: ${hover};
+}
+
+tabbar tab .tab-indicator:active,
+tabbar tab button.image-button:active,
+dnd tab button.image-button:active {
+  background-color: ${pressed};
+}
+
+/* libcosmic `segmented_button` draws a tab's close button as the bare icon in
+ * the tab's text colour, with no background in any state. */
+notebook > header > tabs > tab button:hover,
+notebook > header > tabs > tab button.flat:hover,
+notebook > header > tabs > tab button:active,
+notebook > header > tabs > tab button.flat:active,
+tabbar tab button.image-button.tab-close-button,
+tabbar tab button.image-button.tab-close-button:hover,
+tabbar tab button.image-button.tab-close-button:active {
+  background-color: transparent;
+  color: inherit;
+}
+
+/* The notebook's scroll arrows are icon buttons (`button::icon`,
+ * `radius_xl`); the themes round them by 9px. */
+notebook > header > tabs > arrow {
+  border-radius: ${r_xl}px;
+  -gtk-outline-radius: ${r_xl}px;
+}

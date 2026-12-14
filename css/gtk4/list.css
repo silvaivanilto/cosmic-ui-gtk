@@ -1,0 +1,139 @@
+/* Lists, boxed lists, cards, tree and column views. */
+
+list.boxed-list, listview.boxed-list, list.content,
+list.boxed-list-separate > row, .card, menubutton.card > button {
+  border: none;
+  box-shadow: none;
+  border-radius: ${r_s}px;
+}
+
+list.boxed-list > row {
+  min-height: 48px;
+}
+
+/* libadwaita rows as libcosmic `list_column` items (`[space_xxs, space_m]`
+ * around content at least 32px tall: 48px rows) holding a `settings::item`:
+ * title over a `caption` description 2px apart, `space_xs` before the
+ * control (`widget/settings/item.rs`). */
+row > box.header {
+  margin-left: ${space_m}px;
+  margin-right: ${space_m}px;
+  min-height: 48px;
+  border-spacing: ${space_xs}px;
+}
+
+row > box.header > box.title {
+  margin-top: ${space_xxs}px;
+  margin-bottom: ${space_xxs}px;
+  border-spacing: 2px;
+}
+
+row.entry > box.header > .editable-area {
+  padding: 0;
+}
+
+/* libadwaita pads every list row 2px for its focus ring; a `list_column` item
+ * is exactly its padded content, 48px. An expander row's header and children
+ * sit in lists of their own, without `.boxed-list`. */
+list.boxed-list > row, list.content > row,
+row.expander list > row.header, row.expander list.nested > row {
+  padding: 0;
+}
+
+/* The rows of `AdwShortcutsDialog` hold their title and keys straight, with
+ * no `box.header` to carry the item padding: they take it themselves, as a
+ * `list_column` item (`[space_xxs, space_m]` around content of at least
+ * 32px, §15). */
+list.boxed-list > row.shortcut-row {
+  min-height: 32px;
+  padding: ${space_xxs}px ${space_m}px;
+}
+
+/* libcosmic `settings::section` (`widget/settings/section.rs`): the header
+ * 8px above its list. */
+preferencesgroup > box {
+  border-spacing: 8px;
+}
+
+preferencesgroup > box > box.header:not(.single-line) {
+  margin-bottom: 0;
+}
+
+list.boxed-list > row:not(:first-child):not(:last-child),
+list.content > row:not(:first-child):not(:last-child) {
+  border-radius: 0px;
+}
+
+list.boxed-list > row:only-child, list.content > row:only-child {
+  border-radius: ${r_s}px;
+}
+
+list.boxed-list > row:first-child:not(:last-child),
+list.content > row:first-child:not(:last-child),
+list.boxed-list > row.expander:first-child row.header {
+  border-radius: ${r_s}px ${r_s}px 0px 0px;
+}
+
+list.boxed-list > row:last-child:not(:first-child),
+list.content > row:last-child:not(:first-child) {
+  border-radius: 0px 0px ${r_s}px ${r_s}px;
+}
+
+list > row, listview > row, filechooser gridview > child {
+  border-radius: ${r_s}px;
+}
+
+expander-widget > box > title {
+  border-radius: ${r_s}px;
+}
+
+/* A column header is libcosmic's `heading` text in a mouse area: no fill in any
+ * state. The states are listed so the button hover rules do not reach it. */
+columnview > header > button, treeview.view > header > button,
+columnview > header > button:hover, treeview.view > header > button:hover,
+columnview > header > button:active, treeview.view > header > button:active,
+columnview > header > button:checked, treeview.view > header > button:checked,
+columnview > header > button:disabled, treeview.view > header > button:disabled {
+  background-color: transparent;
+  border: none;
+  border-radius: 0px;
+}
+
+treeview.view > header > button,
+treeview.view > header > button:hover,
+treeview.view > header > button:active,
+treeview.view > header > button:checked,
+treeview.view > header > button:disabled {
+  border-bottom: 1px solid ${bg_divider};
+}
+
+/* libcosmic `table` (`table/widget/standard.rs`) draws a 1px divider before
+ * every item, whether or not the app asked GTK for row separators; the first
+ * row's divider is the line under the header. */
+columnview > listview > row,
+columnview > listview:not(.horizontal).separators > row:not(.separator) {
+  border-top: 1px solid ${bg_divider};
+  border-bottom: none;
+}
+
+columnview > listview > row:selected, gridview > child:selected,
+flowbox > flowboxchild:selected {
+  border-radius: ${r_xs}px;
+}
+
+columnview > listview > row:selected, treeview.view:selected {
+  background-color: ${accent};
+  color: ${accent_state_on};
+}
+
+columnview > listview > row:selected > cell,
+columnview > listview > row:selected label,
+columnview > listview > row:selected image {
+  color: ${accent_state_on};
+}
+
+columnview > header > button, treeview.view > header > button,
+columnview.view > header > button, columnview.view > header > button label {
+  color: ${bg_on};
+  font-weight: bold;
+}

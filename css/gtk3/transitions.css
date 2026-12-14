@@ -1,0 +1,11 @@
+/* libcosmic changes colours on hover, press and selection at once, and draws
+ * a check or radio mark without an animation. Adwaita fades button, entry and
+ * row colours over 200ms (`transition: all`) and draws the check mark in over
+ * 400ms. These are the nodes it animates. Left alone: the switch, which
+ * libcosmic animates too (200ms), and the fade when the window loses focus,
+ * which Adwaita gives the window decoration and header bar. */
+button, entry, spinbutton, row, scale slider, scrollbar, scrollbar slider,
+check, radio, notebook > header > tabs > arrow, .content-view check,
+iconview.content-view.check {
+  transition: none;
+}

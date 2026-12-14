@@ -1,0 +1,20 @@
+/* Corner radius of every button (`radius_xl`) and of OSD surfaces
+ * (`radius_s`). Comes before the window and button files, which refine it
+ * for particular buttons. */
+
+button, menubutton > button,
+button.circular, button.pill, button.image-button, button.sidebar-button,
+button.emoji-section.image-button, button.emoji-section.image-button:not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque),
+menubutton.circular > button, menubutton.pill > button,
+menubutton.suggested-action, menubutton.suggested-action.circular, menubutton.suggested-action.pill,
+menubutton.opaque, menubutton.opaque.circular, menubutton.opaque.pill,
+infobar .close, dialog.shortcuts .navigation-box > button,
+tabthumbnail button, tabthumbnail button > image {
+  border-radius: ${r_xl}px;
+}
+
+button.osd, menubutton.osd > button, .toolbar.osd, label.osd,
+video image.osd, searchbar > revealer > box .close,
+colorchooser .popover.osd {
+  border-radius: ${r_s}px;
+}

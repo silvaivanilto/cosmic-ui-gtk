@@ -1,0 +1,25 @@
+/* Scroll bars: no outer border (libcosmic `Scrollable`). */
+
+scrollbar, scrollbar.top, scrollbar.bottom, scrollbar.left, scrollbar.right,
+treeview ~ scrollbar.vertical {
+  border: none;
+}
+
+/* libcosmic `Scrollable::Permanent`: the rail in `small_widget` at 0.7. */
+scrollbar trough {
+  border-radius: ${r_s}px;
+  background-color: ${scrollbar_trough};
+}
+
+/* libcosmic's scroll bar keeps its size under the pointer and while dragged.
+ * Adwaita shrinks an overlay indicator's thumb (no margin, a 1px border) until
+ * it is hovered or dragged and grows it back to its usual -1px margin and 4px
+ * clear border: that usual geometry holds in every state. */
+scrollbar slider {
+  min-width: 8px;
+  min-height: 8px;
+  margin: -1px;
+  border: 4px solid transparent;
+  border-radius: ${r_s}px;
+  background-color: ${scrollbar_thumb};
+}

@@ -1,0 +1,40 @@
+/* Separators and pane handles: lines in the divider colour. */
+
+separator:not(.spacer) {
+  background-color: ${bg_divider};
+}
+
+paned.horizontal > separator, paned.horizontal > separator.wide {
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, ${bg_divider}, ${bg_divider});
+  background-size: 1px 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+paned.vertical > separator, paned.vertical > separator.wide {
+  background-color: transparent;
+  background-image: linear-gradient(to right, ${bg_divider}, ${bg_divider});
+  background-size: 100% 1px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* libcosmic `pane_grid` (`theme/style/iced.rs`): the split being moved is a
+ * 2px line in `accent.base`. GTK 3 marks a handle `:selected` while the
+ * keyboard moves it (F8), and never marks the one under the pointer. On a
+ * wide handle the line starts 2px in, on whole pixels; a thin one is 1px
+ * wide, so only its colour changes. */
+paned > separator:selected {
+  background-image: linear-gradient(${accent}, ${accent});
+}
+
+paned.horizontal > separator.wide:selected {
+  background-size: 2px 100%;
+  background-position: 2px center;
+}
+
+paned.vertical > separator.wide:selected {
+  background-size: 100% 2px;
+  background-position: center 2px;
+}

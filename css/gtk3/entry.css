@@ -1,0 +1,72 @@
+/* Text fields, libcosmic `text_input.rs`: a 2px border that turns into the
+ * accent outline on focus, `radius_s`, `radius_xl` for search. */
+
+entry, spinbutton {
+  border-radius: ${r_s}px;
+  background-color: ${small_widget};
+  background-image: none;
+  border: 2px solid ${bg_component_divider};
+  box-shadow: none;
+}
+
+entry:hover, spinbutton:hover {
+  border-color: ${accent};
+}
+
+entry:focus, spinbutton:focus {
+  border-color: ${accent};
+  outline-style: none;
+}
+
+entry:disabled, spinbutton:disabled {
+  border-color: ${bg_component_divider};
+  color: ${field_disabled_text};
+}
+
+entry.error, entry.error:focus {
+  border-color: ${destructive};
+  outline-style: none;
+}
+
+searchbar entry, entry.search {
+  border-radius: ${r_xl}px;
+}
+
+entry progress, entry progress:backdrop {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  border-bottom: 2px solid ${accent};
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+entry button, spinbutton > button,
+entry button:focus, entry button:checked, entry button:disabled,
+spinbutton > button:focus, spinbutton > button:checked, spinbutton > button:disabled {
+  border: none;
+  background-color: transparent;
+}
+
+entry button:hover, spinbutton > button:hover {
+  background-color: ${hover};
+}
+
+entry button:active, spinbutton > button:active {
+  background-color: ${pressed};
+}
+
+/* libcosmic text input icons: a leading icon (`search_input`,
+ * `secure_input`) sits in an 8px container and a trailing one (`on_clear`,
+ * the visibility toggle) is an icon button padded 8px, with 8px between an
+ * icon and the text (`icon_spacing`, `space_xxs`): each icon 16px from the
+ * outer edge and 16 from the text. */
+entry image.left {
+  margin-left: 8px;
+  margin-right: 16px;
+}
+
+entry image.right {
+  margin-left: 16px;
+  margin-right: 8px;
+}

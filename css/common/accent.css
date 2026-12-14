@@ -1,0 +1,5 @@
+/* Colours the toolkit's own theme reads by name, taken from COSMIC: the
+ * accent and the header bar's border. Written before every other file. */
+
+@define-color accent_color ${active_icon};
+@define-color headerbar_border_color ${bg_divider};

@@ -1,0 +1,167 @@
+/* Window and dialog frames, sheets, notifications and toasts. Corners follow
+ * COSMIC's window radius. */
+
+window.csd:not(.maximized):not(.fullscreen) {
+  box-shadow: inset 0 0 0 1px ${bg_divider};
+}
+
+window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) {
+  border-radius: ${win_r}px;
+}
+
+window.csd.tiled, window.csd.tiled-top, window.csd.tiled-bottom,
+window.csd.tiled-left, window.csd.tiled-right,
+window.csd.maximized, window.csd.fullscreen {
+  border-radius: 0px;
+}
+
+window.csd.maximized, window.csd.fullscreen {
+  box-shadow: none;
+}
+
+/* A dialog window is a toplevel: its outer shadow is the compositor's (§20),
+ * so it keeps only its border, and its corners only while it floats. */
+dialog.csd:not(.maximized),
+window.dialog:not(.maximized),
+window.dialog.message.csd:not(.solid-csd),
+window.messagedialog.csd:not(.solid-csd),
+window.dialog-window.alert.csd:not(.solid-csd) {
+  box-shadow: inset 0 0 0 1px ${primary_divider};
+}
+
+dialog.csd:not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right),
+window.dialog:not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right),
+window.dialog.message.csd:not(.solid-csd):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right),
+window.messagedialog.csd:not(.solid-csd):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right),
+window.dialog-window.alert.csd:not(.solid-csd):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) {
+  border-radius: ${r_m}px;
+}
+
+/* libcosmic `Container::Dialog`: an overlay inside the window, so it carries
+ * the one shadow libcosmic draws (§9). Its 1px `primary.divider` border is an
+ * outline on the edge: an inset shadow is painted under the children, so a
+ * sidebar covered it, and libadwaita's own outline (white at 7%) lightened
+ * it. Drawn 1px in, the outline keeps the sheet's radius. */
+dialog.alert > sheet, dialog.floating > sheet,
+floating-sheet > sheet, floating-sheet > sheet.background,
+dialog-host > dialog.alert sheet {
+  border-radius: ${r_m}px;
+  box-shadow: 0 4px 16px ${shade};
+  outline: 1px solid ${primary_divider};
+  outline-offset: -1px;
+}
+
+bottom-sheet > sheet {
+  border-radius: ${r_m}px ${r_m}px 0px 0px;
+  border-top: 1px solid ${primary_divider};
+}
+
+/* libadwaita lines a bottom sheet with white at 7% on an `outline` node over
+ * its content; its only line is the `primary.divider` border above. */
+bottom-sheet > sheet > outline {
+  box-shadow: none;
+}
+
+bottom-sheet > sheet > stack > widget > drag-handle {
+  border-radius: ${r_xs}px;
+}
+
+.app-notification {
+  border-radius: 0px 0px ${r_m}px ${r_m}px;
+}
+
+/* libcosmic `dialog` (`widget/dialog.rs`): `space_m` around the content, the
+ * title (`title3`) `space_xxs` above the body, `space_l` between the content
+ * and the buttons, which sit `space_xxs` apart. libadwaita's narrow `.short`
+ * layout gets the same spacing: libcosmic has no other. Width, text alignment,
+ * the equal-width buttons and the 12px between them are decided by the widget
+ * in code, not by CSS. */
+window.messagedialog .message-area, dialog.alert .message-area,
+window.messagedialog.short .message-area, dialog.alert.short .message-area {
+  padding-top: ${space_m}px;
+  padding-bottom: 0;
+  border-spacing: ${space_xxs}px;
+}
+
+window.messagedialog .message-area.has-heading.has-body, dialog.alert .message-area.has-heading.has-body,
+window.messagedialog.short .message-area.has-heading.has-body, dialog.alert.short .message-area.has-heading.has-body {
+  border-spacing: ${space_xxs}px;
+}
+
+window.messagedialog .message-area > .heading-bin, window.messagedialog .message-area > .body,
+window.messagedialog .message-area > .child, dialog.alert .message-area > .heading-bin,
+dialog.alert .message-area > .body, dialog.alert .message-area > .child,
+window.messagedialog.short .message-area > .heading-bin, window.messagedialog.short .message-area > .body,
+window.messagedialog.short .message-area > .child, dialog.alert.short .message-area > .heading-bin,
+dialog.alert.short .message-area > .body, dialog.alert.short .message-area > .child {
+  padding-left: ${space_m}px;
+  padding-right: ${space_m}px;
+}
+
+window.messagedialog .message-area.has-heading.has-body > .child,
+dialog.alert .message-area.has-heading.has-body > .child {
+  margin-top: ${space_s}px;
+}
+
+window.messagedialog .response-area, dialog.alert .response-area,
+window.messagedialog.short .response-area, dialog.alert.short .response-area {
+  padding: ${space_l}px ${space_m}px ${space_m}px ${space_m}px;
+}
+
+dialog.alert .message-area > .heading-bin > label.title-2,
+dialog.alert .message-area > .heading-bin > label.title-4 {
+  font-size: 171.429%;
+  font-weight: 700;
+  line-height: 1.5em;
+}
+
+dialog.alert .response-area > button,
+window.messagedialog .response-area > button,
+window.messagedialog .dialog-action-area > button,
+window.dialog.message.csd .dialog-action-area > button {
+  border-radius: ${r_xl}px;
+}
+
+/* libcosmic `toaster` (`widget/toaster/mod.rs`): the tooltip surface, padded
+ * `[space_xxs, space_s, space_xxs, space_m]`; the message is plain `body` text,
+ * `space_s` before the buttons, which sit `space_xxs` apart. libadwaita lays
+ * every child out with one `border-spacing`, so the message makes up the
+ * difference with its own margin. */
+toast {
+  background-color: ${neutral_2};
+  color: ${bg_on};
+  border-radius: ${r_l}px;
+  box-shadow: none;
+  padding: ${space_xxs}px ${space_s}px ${space_xxs}px ${space_m}px;
+  border-spacing: ${space_xxs}px;
+}
+
+toast > widget {
+  margin: 0 ${toast_text_gap}px 0 0;
+  padding: 0;
+}
+
+toast > widget > label.heading, toast > widget label.heading {
+  font-weight: 400;
+}
+
+/* The action is `button::text` (`Button::Text`): no fill, `accent_text`, the
+ * button overlays on hover and press. */
+toast > button.text-button {
+  background-color: transparent;
+  color: ${active_icon};
+}
+
+toast > button.text-button:hover {
+  background-color: ${hover};
+}
+
+toast > button.text-button:active {
+  background-color: ${pressed};
+}
+
+toast > button.text-button:disabled {
+  background-color: transparent;
+  color: ${text_button_on_disabled};
+}
+

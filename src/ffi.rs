@@ -5,9 +5,9 @@ use std::ffi::{c_char, c_void, CStr};
 use std::mem::{size_of, transmute_copy};
 use std::ptr;
 
-pub type GType = usize;
-pub type GBoolean = i32;
-pub type GQuark = u32;
+pub(crate) type GType = usize;
+pub(crate) type GBoolean = i32;
+pub(crate) type GQuark = u32;
 
 #[repr(C)]
 struct SharedObjectInfo {
@@ -29,19 +29,19 @@ extern "C" {
     fn dladdr(address: *const c_void, info: *mut SharedObjectInfo) -> i32;
 }
 
-pub struct Library(*mut c_void);
+pub(crate) struct Library(*mut c_void);
 
 impl Library {
-    pub fn global() -> Self {
+    pub(crate) fn global() -> Self {
         Self(ptr::null_mut())
     }
 
-    pub unsafe fn resident(soname: &CStr) -> Option<Self> {
+    pub(crate) unsafe fn resident(soname: &CStr) -> Option<Self> {
         let handle = dlopen(soname.as_ptr(), RTLD_LAZY | RTLD_NOLOAD);
         (!handle.is_null()).then_some(Self(handle))
     }
 
-    pub unsafe fn symbol<T: Copy>(&self, name: &CStr) -> Option<T> {
+    pub(crate) unsafe fn symbol<T: Copy>(&self, name: &CStr) -> Option<T> {
         const {
             assert!(size_of::<T>() == size_of::<*mut c_void>());
         }
@@ -58,7 +58,7 @@ impl Drop for Library {
     }
 }
 
-pub unsafe fn pin_in_memory(anchor: *const c_void) -> bool {
+pub(crate) unsafe fn pin_in_memory(anchor: *const c_void) -> bool {
     let mut info = SharedObjectInfo {
         path: ptr::null(),
         base: ptr::null_mut(),

@@ -1,0 +1,129 @@
+/* Text fields, libcosmic `text_input.rs`: a 2px border, `radius_s`,
+ * `radius_xl` for search. libcosmic rings a focused field 2px outside it with
+ * the field's own radius; a GTK 4 outline grows its radius with its offset and
+ * width (2px became about 6px), so the ring is the field's border, in
+ * `accent` (`destructive` on error), with the theme's radius (§20.1). */
+
+entry, spinbutton, .entry:not(row) {
+  border-radius: ${r_s}px;
+  background-color: ${small_widget};
+  background-image: none;
+  border: 2px solid ${bg_component_divider};
+  box-shadow: none;
+}
+
+entry:hover, spinbutton:hover, .entry:not(row):hover {
+  border-color: ${accent};
+}
+
+entry:focus-within, spinbutton:focus-within, .entry:not(row):focus-within {
+  border-color: ${accent};
+  outline: none;
+}
+
+entry:disabled, spinbutton:disabled, .entry:not(row):disabled {
+  border-color: ${bg_component_divider};
+  color: ${field_disabled_text};
+  filter: none;
+}
+
+entry.error, entry.error:hover, entry.error:focus-within {
+  border-color: ${destructive};
+  outline: none;
+}
+
+searchbar entry, entry.search {
+  border-radius: ${r_xl}px;
+}
+
+entry > progress > trough > progress {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  border-bottom: 2px solid ${accent};
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+entry > text > placeholder, .entry:not(row) > text > placeholder,
+spinbutton > text > placeholder {
+  color: ${placeholder};
+  opacity: 1;
+}
+
+list.boxed-list > row.entry:focus-within,
+list.content > row.entry:focus-within {
+  background-image: linear-gradient(to right, ${accent}, ${accent});
+  background-size: 100% 2px;
+  background-position: bottom center;
+  background-repeat: no-repeat;
+}
+
+entry button, spinbutton > button, row.entry button, row.spin spinbutton > button,
+entry button:disabled, spinbutton > button:disabled, row.entry button:disabled, row.spin spinbutton > button:disabled {
+  border: none;
+  background-color: transparent;
+}
+
+entry button:hover,
+spinbutton > button:hover, row.entry button:hover, row.spin spinbutton > button:hover {
+  background-color: ${hover};
+}
+
+entry button:active,
+spinbutton > button:active, row.entry button:active, row.spin spinbutton > button:active {
+  background-color: ${pressed};
+}
+
+
+/* libcosmic `search_input`: the 16px search icon in an 8px container
+ * (`padding(8)`), and 8px between an icon and the text (`icon_spacing`). The
+ * container's outer 8px goes into the field's padding: an icon 32px wide
+ * with its margins makes GtkImage square and the field taller. The icon
+ * lands 16px from the outer edge and the text 48. */
+entry.search {
+  border-spacing: 8px;
+}
+
+entry.search:dir(ltr) {
+  padding-left: ${field_icon_side}px;
+}
+
+entry.search:dir(rtl) {
+  padding-right: ${field_icon_side}px;
+}
+
+entry.search > image:first-child:dir(ltr) {
+  margin-right: 8px;
+}
+
+entry.search > image:first-child:dir(rtl) {
+  margin-left: 8px;
+}
+
+/* The trailing icon of a libcosmic text input (`on_clear`, the visibility
+ * toggle of `secure_input`) is an icon button padded 8px, placed 8px after
+ * the text: 16px from the outer edge and 16 from the text. As above, the
+ * outer 8px goes into the field's padding, because an icon's height follows
+ * its width with the margins and would make the field taller. */
+entry.password {
+  border-spacing: 8px;
+}
+
+entry.search:dir(ltr), entry.password:dir(ltr) {
+  padding-right: ${field_icon_side}px;
+}
+
+entry.search:dir(rtl), entry.password:dir(rtl) {
+  padding-left: ${field_icon_side}px;
+}
+
+entry.search > image:last-child:dir(ltr),
+entry.password > image:not(.caps-lock-indicator):dir(ltr) {
+  margin-left: 8px;
+}
+
+entry.search > image:last-child:dir(rtl),
+entry.password > image:not(.caps-lock-indicator):dir(rtl) {
+  margin-right: 8px;
+}

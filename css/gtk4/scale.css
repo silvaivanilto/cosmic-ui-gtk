@@ -1,0 +1,123 @@
+/* Sliders, progress bars and level bars, libcosmic `slider`. */
+
+scale > trough, scale.color > trough, scale > trough > fill {
+  min-height: 4px;
+  min-width: 4px;
+  border-radius: ${r_xs}px;
+  background-color: ${slider_trough};
+  border: ${hc_track_border};
+}
+
+scale > trough > highlight {
+  border-radius: ${r_xs}px;
+  background-color: ${slider_fill};
+}
+
+scale > trough > slider {
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: ${r_m}px;
+  background-color: ${accent};
+  border: 3px solid transparent;
+  box-shadow: none;
+}
+
+/* libcosmic's handle is 26px (20 + a 3px ring) centred on a 4px rail. The
+ * themes pull it in with a negative margin that sizes the rail around it: at
+ * their -8 or -9 the rail grows to 8 or 10px and the handle loses its round
+ * shape; -(26 - 4) / 2 keeps both. Colour sliders keep the theme's margin:
+ * their rail is the colour strip itself.
+ * libadwaita also turns a handle with marks on one side 45deg into a
+ * pointer; libcosmic has none. */
+scale:not(.color) > trough > slider {
+  margin: -11px;
+  transform: none;
+}
+
+scale > trough > slider:hover {
+  border-color: ${slider_hover};
+}
+
+scale > trough > slider:active {
+  border-color: ${slider_active};
+}
+
+scale:disabled > trough > highlight {
+  background-color: ${slider_fill_disabled};
+}
+
+scale:disabled > trough > slider {
+  background-color: ${accent_disabled};
+}
+
+scale.color > trough > slider {
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: ${r_xs}px;
+  border-width: 2px;
+}
+
+progressbar > trough, levelbar > trough {
+  min-height: 4px;
+  min-width: 4px;
+  border-radius: ${r_xl}px;
+  background-color: ${progress_trough};
+  border: ${hc_track_border};
+}
+
+progressbar > trough > progress,
+levelbar.horizontal trough > block, levelbar.vertical trough > block,
+levelbar > trough > block.filled {
+  min-height: 4px;
+  min-width: 4px;
+  border-radius: ${r_xl}px;
+  background-color: ${slider_fill};
+}
+
+levelbar.horizontal trough > block.empty, levelbar.vertical trough > block.empty {
+  background-color: transparent;
+}
+
+levelbar.horizontal.discrete > trough > block,
+levelbar.vertical.discrete > trough > block {
+  border-radius: 0px;
+}
+
+levelbar.horizontal.discrete > trough > block:first-child {
+  border-radius: ${r_xl}px 0px 0px ${r_xl}px;
+}
+
+levelbar.horizontal.discrete > trough > block:last-child {
+  border-radius: 0px ${r_xl}px ${r_xl}px 0px;
+}
+
+levelbar.vertical.discrete > trough > block:first-child {
+  border-radius: ${r_xl}px ${r_xl}px 0px 0px;
+}
+
+levelbar.vertical.discrete > trough > block:last-child {
+  border-radius: 0px 0px ${r_xl}px ${r_xl}px;
+}
+
+progressbar:disabled > trough > progress,
+levelbar:disabled > trough > block.filled {
+  background-color: ${slider_fill_disabled};
+}
+
+/* libcosmic draws the slider's marks in `background.on` (`breakpoint`); the
+ * themes dim them. */
+scale > marks {
+  color: ${bg_on};
+}
+
+/* libcosmic's circular progress (`progress_bar/circular.rs`) draws with the
+ * progress bar's style: the fill is `accent.base`, `accent_text` in high
+ * contrast. `AdwSpinner` is an `image.spinner`. A spinner inside a button keeps the button's text colour, so it
+ * stays visible on a suggested or destructive button. */
+spinner, image.spinner {
+  color: ${slider_fill};
+}
+
+button spinner, button image.spinner {
+  color: inherit;
+}

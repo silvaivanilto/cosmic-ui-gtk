@@ -1,0 +1,5 @@
+/* Avatars. */
+
+avatar {
+  border-radius: ${r_m}px;
+}

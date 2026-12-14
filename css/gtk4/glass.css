@@ -1,0 +1,29 @@
+/* Frosted glass: the window, sidebar and secondary sidebar take the opacity
+ * COSMIC asks for. Only when frosted glass is on. */
+
+window.background, window.csd, dialog.background {
+  background-color: alpha(@window_bg_color, ${window});${backdrop}
+}
+
+/* A sidebar pane is painted by `sidebar.css`, as libcosmic's inset nav bar. */
+.navigation-sidebar, .sidebar {
+  background-color: alpha(@sidebar_bg_color, ${sidebar});
+}
+
+textview, textview > text, picture {
+  background-color: @view_bg_color;
+}
+
+:not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane,
+:not(.isolated) > .sidebar-pane :not(.isolated) > .content-pane {
+  background-color: alpha(@secondary_sidebar_bg_color, ${secondary});
+}
+
+.sidebar-pane .sidebar-pane {
+  background-color: transparent;
+}
+
+.sidebar-pane .navigation-sidebar, .sidebar-pane .sidebar,
+.sidebar-pane list:not(.boxed-list):not(.content), .sidebar-pane listview.view {
+  background-color: transparent;
+}

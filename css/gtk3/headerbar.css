@@ -1,0 +1,117 @@
+/* Header bars and window controls. Written with or without a COSMIC theme:
+ * without one the values fall back to the toolkit's own colours. */
+
+headerbar, headerbar:backdrop, .titlebar, .header-bar {
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: @headerbar_fg_color;
+  transition: none;
+}
+
+menubar, menubar:backdrop, .menubar, .menubar:backdrop {
+  background: none;
+  box-shadow: none;
+  border: none;
+  transition: none;
+}
+
+headerbar button.titlebutton,
+headerbar button.titlebutton:disabled,
+.titlebar button.titlebutton,
+.titlebar button.titlebutton:disabled {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border: none;
+  outline: none;
+  border-radius: ${radius};
+  -gtk-outline-radius: ${radius};
+  margin: 0;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 8px;
+  transition: none;
+}
+
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover {
+  background-color: ${hover};
+}
+
+headerbar button.titlebutton:active, .titlebar button.titlebutton:active {
+  background-color: ${pressed};
+}
+
+headerbar button.titlebutton, .titlebar button.titlebutton,
+headerbar button.titlebutton image, .titlebar button.titlebutton image {
+  color: ${active_icon};
+}
+
+headerbar button.titlebutton:disabled, .titlebar button.titlebutton:disabled,
+headerbar button.titlebutton:disabled image, .titlebar button.titlebutton:disabled image {
+  color: ${disabled_icon};
+}
+
+/* Unfocused, libcosmic fades only the icon of a `HeaderBar` button: 0.75 at
+ * rest, 0.80 under the pointer and pressed. The hover fill keeps its colour. */
+headerbar button.titlebutton:backdrop, .titlebar button.titlebutton:backdrop,
+headerbar button.titlebutton:backdrop image,
+.titlebar button.titlebutton:backdrop image {
+  color: alpha(${backdrop_icon}, 0.75);
+}
+
+headerbar button.titlebutton:backdrop:hover, .titlebar button.titlebutton:backdrop:hover,
+headerbar button.titlebutton:backdrop:hover image, .titlebar button.titlebutton:backdrop:hover image,
+headerbar button.titlebutton:backdrop:active, .titlebar button.titlebutton:backdrop:active,
+headerbar button.titlebutton:backdrop:active image, .titlebar button.titlebutton:backdrop:active image {
+  color: alpha(${backdrop_icon}, 0.80);
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised), .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised),
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised) image, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised) image {
+  color: ${active_icon};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised), .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised) {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border-radius: ${radius};
+  -gtk-outline-radius: ${radius};
+}
+
+/* A toggle in the title bar is the side panel toggle, libcosmic `NavToggle`
+ * (`radius_s`). A menu button is a toggle too, but GTK 3 marks it `.popup`. */
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised).toggle:not(.popup), .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised).toggle:not(.popup) {
+  border-radius: ${nav_toggle_radius};
+  -gtk-outline-radius: ${nav_toggle_radius};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):hover, headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):checked,
+.titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):hover, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):checked {
+  background-color: ${hover};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):active, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):active {
+  background-color: ${pressed};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):disabled, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):disabled,
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):disabled image, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):disabled image {
+  background-color: transparent;
+  color: ${disabled_icon};
+}
+
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):backdrop, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):backdrop,
+headerbar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):backdrop image, .titlebar button.image-button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):not(.suggested-action):not(.destructive-action):not(.opaque):not(.raised):backdrop image {
+  color: ${backdrop_icon};
+}
+
+headerbar .title, headerbar .subtitle, .titlebar .title, .titlebar .subtitle {
+  color: @headerbar_fg_color;
+}
+
+headerbar .title:backdrop, headerbar .subtitle:backdrop,
+.titlebar .title:backdrop, .titlebar .subtitle:backdrop {
+  color: ${backdrop_icon};
+}

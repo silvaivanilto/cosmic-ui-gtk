@@ -1,0 +1,95 @@
+/* Lists, boxed lists, cards, tree and column views. */
+
+treeview.view:selected, treeview.view:selected:focus,
+iconview.view:selected, iconview.view:selected:focus {
+  background-color: ${accent};
+  color: ${accent_state_on};
+}
+
+treeview.view header button, treeview header button,
+treeview.view header button label, treeview header button label {
+  color: ${bg_on};
+  font-weight: bold;
+}
+
+/* libcosmic `table` (`table/widget/standard.rs`): a 1px divider before every
+ * item, `space_xxs` around it (rows 36px tall with body text). A tree view
+ * paints each cell's background with its own style, so the divider is an
+ * inset line on top of every row, and the first row's divider is the line
+ * under the header. Drop-down lists drawn with a tree view
+ * have no dividers. */
+treeview.view {
+  padding: ${tree_cell_padding}px;
+  box-shadow: inset 0 1px ${bg_divider};
+}
+
+window#gtk-combobox-popup-window treeview.view, window.popup treeview.view {
+  box-shadow: none;
+}
+
+list.boxed-list, list.content, list.content list, .card {
+  border: none;
+  box-shadow: none;
+  border-radius: ${r_s}px;
+}
+
+paper {
+  border-radius: ${r_s}px;
+}
+
+list.content > row:not(:first-child):not(:last-child),
+list.boxed-list > row:not(:first-child):not(:last-child) {
+  border-radius: 0px;
+}
+
+list.content > row:only-child, list.boxed-list > row:only-child {
+  border-radius: ${r_s}px;
+}
+
+list.content > row:first-child:not(:last-child),
+list.boxed-list > row:first-child:not(:last-child) {
+  border-radius: ${r_s}px ${r_s}px 0px 0px;
+}
+
+list.content > row:last-child:not(:first-child),
+list.boxed-list > row:last-child:not(:first-child) {
+  border-radius: 0px 0px ${r_s}px ${r_s}px;
+}
+
+list > row, scrolledwindow list row {
+  border-radius: ${r_s}px;
+}
+
+.view:selected, .view:selected:focus, iconview:selected, iconview:selected:focus,
+.source-list .badge {
+  border-radius: ${r_xs}px;
+}
+
+/* A tree view paints the selection cell by cell: rounding each cell cut a notch
+ * at every column join of the selected row. libcosmic rounds the whole row of
+ * a table (`radius_xs`), which GTK 3 can't draw, so the row stays square. */
+treeview.view:selected, treeview.view:selected:focus {
+  border-radius: 0;
+}
+
+treeview.view, iconview.view, list > row, flowbox > flowboxchild {
+  outline-style: solid;
+  outline-width: 1px;
+  outline-color: ${accent};
+  outline-offset: -2px;
+  -gtk-outline-radius: ${r_xs}px;
+}
+
+/* A column header is libcosmic's `heading` text in a mouse area: no fill in any
+ * state; the divider below it is the first row's. The states are listed so the button hover
+ * rules do not reach it. */
+treeview.view header button, treeview header button,
+treeview.view header button:hover, treeview header button:hover,
+treeview.view header button:active, treeview header button:active,
+treeview.view header button:checked, treeview header button:checked,
+treeview.view header button:disabled, treeview header button:disabled {
+  background-color: transparent;
+  border: none;
+  border-radius: 0px;
+  -gtk-outline-radius: 0px;
+}
