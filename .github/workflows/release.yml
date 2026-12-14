@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag name (e.g. v0.1.0)'
+        required: true
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y just libwayland-dev dpkg-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build .deb package
+        run: just deb
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-deb
+          path: target/deb/*.deb
+
+  rpm:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          dnf install -y rust cargo rpm-build wayland-devel gcc
+
+      - name: Build .rpm package
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          mkdir -p target/rpm
+          rpmbuild -bb \
+            --define "_builddir $PWD" \
+            --define "_rpmdir $PWD/target/rpm" \
+            --define "pkg_version $VERSION" \
+            packaging/cosmic-ui-gtk.spec
+
+      - name: Upload .rpm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-rpm
+          path: target/rpm/**/*.rpm
+
+  arch:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel rust wayland
+
+      - name: Build Arch package
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          useradd -m builder
+          chown -R builder:builder "$PWD"
+          su - builder -c "
+            set -e
+            cd '$PWD/packaging'
+            sed -i \"s/^pkgver=.*/pkgver=$VERSION/\" PKGBUILD
+            makepkg -sf --noconfirm
+          "
+
+      - name: Upload Arch artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-arch
+          path: packaging/*.pkg.tar.zst
+
+  release:
+    needs: [deb, rpm, arch]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Flatten release assets
+        run: |
+          mkdir -p dist
+          find release-assets -type f -exec mv -t dist {} +
+          ls -lh dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: dist/*

@@ -4,7 +4,7 @@ version    := `sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1`
 multiarch  := `dpkg-architecture -qDEB_HOST_MULTIARCH 2>/dev/null || gcc -print-multiarch 2>/dev/null || true`
 gio_subdir := if multiarch != "" { 'lib' / multiarch / 'gio/modules' } else if path_exists('/usr/lib64/gio/modules') == 'true' { 'lib64/gio/modules' } else { 'lib/gio/modules' }
 deb_arch   := `dpkg-architecture -qDEB_HOST_ARCH 2>/dev/null || echo amd64`
-maintainer := env('MAINTAINER', 'Marcelo <marcelo.sobrinho@outlook.com>')
+maintainer := env('MAINTAINER', 'Ivanilton Santos <silvaivanilto@outlook.com>')
 sudo       := env('SUDO', 'sudo')
 
 prefix       := env('PREFIX', '/usr')

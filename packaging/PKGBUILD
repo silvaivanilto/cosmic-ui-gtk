@@ -1,0 +1,30 @@
+# Maintainer: Ivanilton Santos <silvaivanilto@outlook.com>
+pkgname=cosmic-ui-gtk
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="GIO module that makes GTK3 and GTK4 windows follow the COSMIC desktop appearance settings"
+arch=('x86_64')
+url="https://github.com/silvaivanilto/cosmic-ui-gtk"
+license=('LGPL-3.0-or-later')
+depends=('glibc' 'wayland')
+makedepends=('cargo' 'rust')
+
+build() {
+    cd "$startdir/.."
+    cargo build --release --locked
+}
+
+package() {
+    cd "$startdir/.."
+    install -D -m 0644 target/release/libcosmic_ui_gtk.so \
+        "$pkgdir/usr/lib/gio/modules/libcosmic_ui_gtk.so"
+    install -D -m 0644 README.md \
+        "$pkgdir/usr/share/doc/$pkgname/README.md"
+    install -D -m 0644 LICENSE \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -d -m 0755 "$pkgdir/usr/share/$pkgname/examples"
+    for sheet in examples/*.css; do
+        install -D -m 0644 "$sheet" \
+            "$pkgdir/usr/share/$pkgname/examples/$(basename "$sheet")"
+    done
+}

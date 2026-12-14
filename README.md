@@ -35,8 +35,11 @@ solid and keep working normally.
 
 ## Installing
 
-Requirements on a COSMIC Wayland session: `git`, `just`, and Rust 1.82 or newer.
-On Pop!_OS, Ubuntu, or Debian:
+Prebuilt `.deb`, `.rpm`, and Arch Linux (`.pkg.tar.zst`) packages are published
+on the [Releases](https://github.com/silvaivanilto/cosmic-ui-gtk/releases) tab.
+
+To build from source on a COSMIC Wayland session, you need `git`, `just`, and
+Rust 1.82 or newer. On Pop!_OS, Ubuntu, or Debian:
 
 ```sh
 sudo apt install git just cargo
