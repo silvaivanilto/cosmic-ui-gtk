@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Marcelo
 
+//! GTK 3 / GTK 4 abstraction, `show` emission hooks, and sidebar titlebar detection.
+
 mod gtk3;
 mod gtk4;
 

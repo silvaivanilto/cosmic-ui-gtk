@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Marcelo
 
+//! COSMIC configuration reader (`cosmic-config` RON files and generated `gtk.css` palette).
+
 use std::fmt;
 use std::path::{Path, PathBuf};
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Marcelo
 
+//! Common GLib, GObject, and GTK symbols resolved from the host process.
+
 use std::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
 
 pub(crate) use super::ffi::GBoolean;

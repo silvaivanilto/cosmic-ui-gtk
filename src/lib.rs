@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Marcelo
 
+//! GIO module entry point, session lifecycle, and stylesheet dispatch.
+
 pub mod cosmic;
 mod platform;
 pub mod style;
