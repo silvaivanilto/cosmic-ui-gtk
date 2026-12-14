@@ -1,3 +1,5 @@
+/* Fallback GTK 3 palette when no COSMIC-generated `gtk.css` is present. */
+
 @define-color window_bg_color @theme_bg_color;
 @define-color view_bg_color @theme_base_color;
 @define-color headerbar_bg_color @theme_bg_color;
