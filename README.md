@@ -4,7 +4,7 @@ Brings the **libcosmic** visual language — frosted glass, live COSMIC palette,
 typography, corner radii, spacing, and widget styling — to GTK 3, GTK 4, and
 libadwaita applications.
 
-![Concept art: a GTK window opaque on the left, frosted against the COSMIC desktop on the right](docs/before-and-after.png)
+![GTK widgets styled with cosmic-ui-gtk following COSMIC's dark theme and frosted glass](docs/showcase.png)
 
 ## What it does
 
