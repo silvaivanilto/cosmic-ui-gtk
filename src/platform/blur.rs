@@ -7,11 +7,11 @@ use std::ptr;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
-use crate::ffi::{GBoolean, Library};
-use crate::gtk::Gtk;
+use super::ffi::{GBoolean, Library};
+use super::gtk::Gtk;
+use super::wayland::{self, BlurEffect, BlurManager};
 use crate::log;
 use crate::toolkit::{Toolkit, Wayland};
-use crate::wayland::{self, BlurEffect, BlurManager};
 
 const WINDOW_DATA_KEY: &CStr = c"cosmic-ui-gtk";
 const DISPLAY_CLOSED_SIGNAL: &CStr = c"closed";

@@ -10,9 +10,9 @@ use std::ptr;
 use std::sync::OnceLock;
 
 use crate::cosmic::{Decorations, Glass};
-use crate::ffi::{resolve, GBoolean, GType, Library};
-use crate::gtk::{Gtk, KEEP_EMISSION_HOOK};
 use crate::log;
+use crate::platform::ffi::{resolve, GBoolean, GType, Library};
+use crate::platform::gtk::{Gtk, KEEP_EMISSION_HOOK};
 use crate::style;
 
 const TOPLEVEL_WINDOW: c_int = 0;
@@ -54,7 +54,7 @@ unsafe fn register_show_hook<F: Copy>(
     gtk: &Gtk,
     widget_type: GType,
     apply: F,
-    callback: crate::gtk::EmissionHook,
+    callback: crate::platform::gtk::EmissionHook,
     message: &str,
 ) {
     if gtk.show_signal == 0 {

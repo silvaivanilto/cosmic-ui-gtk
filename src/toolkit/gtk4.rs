@@ -3,7 +3,7 @@
 
 use std::ffi::{c_char, c_uint, c_void};
 
-use crate::ffi::{resolve, GBoolean, GType, Library};
+use crate::platform::ffi::{resolve, GBoolean, GType, Library};
 
 const BLUR_PROTOCOL_MINOR: c_uint = 24;
 const BLUR_PROTOCOL_PRERELEASE: (c_uint, c_uint) = (23, 3);

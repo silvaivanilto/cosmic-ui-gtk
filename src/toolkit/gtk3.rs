@@ -3,8 +3,8 @@
 
 use std::ffi::{c_char, c_int, c_uint, c_void};
 
-use crate::ffi::{resolve, GBoolean, GType, Library};
-use crate::gtk::GList;
+use crate::platform::ffi::{resolve, GBoolean, GType, Library};
+use crate::platform::gtk::GList;
 
 pub(crate) struct Symbols {
     pub(super) widget_get_window: extern "C" fn(*mut c_void) -> *mut c_void,

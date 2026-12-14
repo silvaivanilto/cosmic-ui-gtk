@@ -8,8 +8,8 @@ use std::path::Path;
 use std::ptr;
 use std::thread::ThreadId;
 
-use crate::gtk::{AddFdSource, GBoolean, TimeoutAdd, SOURCE_REMOVE};
 use crate::log;
+use crate::platform::gtk::{AddFdSource, GBoolean, TimeoutAdd, SOURCE_REMOVE};
 
 const IN_CLOEXEC: c_int = 0o2_000_000;
 const IN_NONBLOCK: c_int = 0o4000;

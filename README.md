@@ -99,8 +99,8 @@ just uninstall
 
 Helpers for testing locally without installing:
 
-- `./try.sh <app>` runs an application with `COSMIC_UI_GTK_DEBUG=1` against `target/release/libcosmic_ui_gtk.so`.
-- `./try.sh --content <app>` also loads `examples/content-gtk*.css` to let blur show through text views.
+- `./tools/try.sh <app>` runs an application with `COSMIC_UI_GTK_DEBUG=1` against `target/release/libcosmic_ui_gtk.so`.
+- `./tools/try.sh --content <app>` also loads `examples/content-gtk*.css` to let blur show through text views.
 - `flatpak run --env=COSMIC_UI_GTK_DEBUG=1 <app-id>` enables logging inside Flatpaks.
 - `tests/support/sample.py <3|4|adw>` opens a small sample window for GTK 3, GTK 4, or libadwaita.
 
@@ -108,7 +108,7 @@ Helpers for testing locally without installing:
 
 - `src/lib.rs`: GIO module entry point, single-process claim, session lifecycle, and stylesheet composition.
 - `src/cosmic.rs`: RON reader for COSMIC theme/toolkit config (`CosmicTheme.Mode`, `Dark`/`Light`, `CosmicTk`) and palette extraction.
-- `src/blur.rs` & `src/wayland.rs`: Wayland `ext_background_effect_manager_v1` binding and per-window blur lifecycle.
+- `src/platform/`: low-level FFI (`ffi.rs`), GLib/GTK symbols (`gtk.rs`), Wayland `ext_background_effect_manager_v1` protocol (`wayland.rs`), and per-window blur lifecycle (`blur.rs`).
 - `src/toolkit/`: runtime `dlopen(RTLD_NOLOAD)`/`dlsym` bindings for GTK 3 (`gtk3.rs`), GTK 4 (`gtk4.rs`), popover arrow removal, toolbar icon sizing, and sidebar titlebar detection.
 - `src/watch.rs`: `inotify` directory watcher integrated into the GLib main loop.
 - `src/style/`: stylesheet assembler (`mod.rs`), computed theme variables (`values.rs`), and 158+ structural/visual tests (`tests.rs`).

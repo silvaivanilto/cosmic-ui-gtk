@@ -3,8 +3,8 @@
 
 use std::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
 
-pub(crate) use crate::ffi::GBoolean;
-use crate::ffi::{resolve, GQuark, GType, Library};
+pub(crate) use super::ffi::GBoolean;
+use super::ffi::{resolve, GQuark, GType, Library};
 use crate::log;
 
 pub(crate) const SOURCE_REMOVE: GBoolean = 0;

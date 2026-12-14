@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 
-here="$(cd "$(dirname "$0")" && pwd)"
+here="$(cd "$(dirname "$0")/.." && pwd)"
 staging="$here/target/try"
 library="$here/target/release/libcosmic_ui_gtk.so"
 [ -f "$library" ] || { echo "build it first: just build" >&2; exit 1; }

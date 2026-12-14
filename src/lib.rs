@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Marcelo
 
-mod blur;
 pub mod cosmic;
-mod ffi;
-mod gtk;
+mod platform;
 pub mod style;
 mod toolkit;
 mod watch;
-mod wayland;
 
 use std::cell::RefCell;
 use std::ffi::{c_char, c_uint, c_void, CStr, CString};
@@ -17,10 +14,10 @@ use std::ptr;
 use std::sync::OnceLock;
 use std::thread::ThreadId;
 
-use blur::BlurState;
 use cosmic::{Appearance, Decorations, Glass};
-use ffi::{GBoolean, Library};
-use gtk::{Gtk, ObjectRefs, KEEP_EMISSION_HOOK, SOURCE_REMOVE};
+use platform::blur::BlurState;
+use platform::ffi::{self, GBoolean, Library};
+use platform::gtk::{self, Gtk, ObjectRefs, KEEP_EMISSION_HOOK, SOURCE_REMOVE};
 use toolkit::Toolkit;
 
 macro_rules! log {
@@ -597,9 +594,9 @@ mod tests {
     fn every_callback_the_host_calls_catches_panics() {
         let sources = [
             ("lib.rs", include_str!("lib.rs")),
-            ("blur.rs", include_str!("blur.rs")),
+            ("platform/blur.rs", include_str!("platform/blur.rs")),
             ("watch.rs", include_str!("watch.rs")),
-            ("wayland.rs", include_str!("wayland.rs")),
+            ("platform/wayland.rs", include_str!("platform/wayland.rs")),
             ("toolkit/mod.rs", include_str!("toolkit/mod.rs")),
         ];
         let empty_entry_points = ["g_io_module_load", "g_io_module_unload", "g_io_module_query"];
