@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Run an application against the local release build with debug logging.
 set -u
 
 here="$(cd "$(dirname "$0")/.." && pwd)"

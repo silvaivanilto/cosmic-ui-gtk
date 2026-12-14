@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Manage global Flatpak overrides for cosmic-ui-gtk and COSMIC configs.
 set -u
 
 action=${1:-}
