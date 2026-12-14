@@ -77,7 +77,6 @@ const TAB_BUTTONS: &[&str] = &[
     "dnd tab button.image-button",
 ];
 
-
 fn decorations() -> Decorations {
     Decorations::default_dark()
 }

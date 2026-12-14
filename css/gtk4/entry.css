@@ -75,7 +75,6 @@ spinbutton > button:active, row.entry button:active, row.spin spinbutton > butto
   background-color: ${pressed};
 }
 
-
 /* libcosmic `search_input`: the 16px search icon in an 8px container
  * (`padding(8)`), and 8px between an icon and the text (`icon_spacing`). The
  * container's outer 8px goes into the field's padding: an icon 32px wide

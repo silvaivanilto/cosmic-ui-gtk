@@ -23,9 +23,11 @@ widget styling.
 # Built from the checked-out workspace in CI or local source tree.
 
 %build
+cd %{_sourcedir}
 cargo build --release --locked
 
 %install
+cd %{_sourcedir}
 install -D -m 0644 target/release/libcosmic_ui_gtk.so %{buildroot}%{_libdir}/gio/modules/libcosmic_ui_gtk.so
 install -D -m 0644 README.md %{buildroot}%{_docdir}/%{name}/README.md
 install -D -m 0644 LICENSE %{buildroot}%{_docdir}/%{name}/LICENSE
@@ -39,3 +41,7 @@ done
 %{_docdir}/%{name}/README.md
 %{_docdir}/%{name}/LICENSE
 %{_datadir}/%{name}/examples/*.css
+
+%changelog
+* Sun Dec 13 2026 Ivanilton Santos <silvaivanilto@outlook.com> - 0.2.0-1
+- Initial cosmic-ui-gtk RPM package

@@ -489,7 +489,11 @@ impl Appearance {
             bg_on: color_or(background.as_deref(), ron_keys::ON, fallback.bg_on),
             bg_divider: color_or(background.as_deref(), ron_keys::DIVIDER, fallback.bg_divider),
             bg_component_base: color_or(bg_component, ron_keys::BASE, fallback.bg_component_base),
-            bg_component_hover: color_or(bg_component, ron_keys::HOVER, fallback.bg_component_hover),
+            bg_component_hover: color_or(
+                bg_component,
+                ron_keys::HOVER,
+                fallback.bg_component_hover,
+            ),
             bg_component_divider: color_or(
                 bg_component,
                 ron_keys::DIVIDER,

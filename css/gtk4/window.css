@@ -164,4 +164,3 @@ toast > button.text-button:disabled {
   background-color: transparent;
   color: ${text_button_on_disabled};
 }
-
